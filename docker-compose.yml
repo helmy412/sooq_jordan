@@ -1,0 +1,107 @@
+# ============================================================================
+# SOOQJORDAN (سوق الأردن) - DOCKER COMPOSE INFRASTRUCTURE
+# PostgreSQL 16 + Redis 7 + NestJS API + Next.js Web + Nginx Reverse Proxy
+# ============================================================================
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: sooqjordan_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sooqjordan}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_in_production_strong_password}
+      POSTGRES_DB: ${POSTGRES_DB:-sooqjordan_db}
+      TZ: Asia/Amman
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - sooqjordan_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sooqjordan} -d ${POSTGRES_DB:-sooqjordan_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: sooqjordan_redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:-change_me_redis_password}"]
+    volumes:
+      - redis_data:/data
+    networks:
+      - sooqjordan_internal
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-change_me_redis_password}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.api
+    container_name: sooqjordan_api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      API_PORT: 4000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-sooqjordan}:${POSTGRES_PASSWORD:-change_me_in_production_strong_password}@postgres:5432/${POSTGRES_DB:-sooqjordan_db}?schema=public
+      REDIS_URL: redis://:${REDIS_PASSWORD:-change_me_redis_password}@redis:6379
+      TZ: Asia/Amman
+    networks:
+      - sooqjordan_internal
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:4000/api/v1/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  web:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.web
+    container_name: sooqjordan_web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: http://api:4000/api/v1
+      TZ: Asia/Amman
+    networks:
+      - sooqjordan_internal
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: sooqjordan_nginx
+    restart: unless-stopped
+    depends_on:
+      - web
+      - api
+    ports:
+      - "80:80"
+    volumes:
+      - ./infrastructure/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - sooqjordan_internal
+
+networks:
+  sooqjordan_internal:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:

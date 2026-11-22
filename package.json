@@ -1,0 +1,29 @@
+{
+  "name": "sooqjordan",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SooqJordan (سوق الأردن) - Jordanian Classifieds & Marketplace Platform",
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=24.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel -r run dev",
+    "dev:web": "pnpm --filter @sooqjordan/web dev",
+    "dev:api": "pnpm --filter @sooqjordan/api dev",
+    "build": "pnpm --filter @sooqjordan/shared build && pnpm --filter @sooqjordan/api build && pnpm --filter @sooqjordan/web build",
+    "lint": "pnpm -r run lint",
+    "typecheck": "pnpm -r run typecheck",
+    "test": "pnpm --filter @sooqjordan/api test",
+    "test:e2e": "pnpm --filter @sooqjordan/web test:e2e",
+    "db:generate": "pnpm --filter @sooqjordan/database db:generate",
+    "db:migrate": "pnpm --filter @sooqjordan/database db:migrate",
+    "db:seed": "pnpm --filter @sooqjordan/database db:seed",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down"
+  },
+  "devDependencies": {
+    "typescript": "5.7.3"
+  }
+}
