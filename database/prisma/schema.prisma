@@ -1,0 +1,571 @@
+// ============================================================================
+// SOOQJORDAN (سوق الأردن) - PRISMA POSTGRESQL SCHEMA
+// Country: Jordan (JO) | Currency: JOD (دينار أردني)
+// ============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ----------------------------------------------------------------------------
+// ENUMS
+// ----------------------------------------------------------------------------
+
+enum UserRole {
+  USER
+  DEALER
+  MODERATOR
+  ADMIN
+}
+
+enum LocationType {
+  COUNTRY
+  GOVERNORATE
+  DISTRICT_CITY
+  TOWN_AREA
+}
+
+enum AdStatus {
+  DRAFT
+  PENDING_REVIEW
+  ACTIVE
+  SOLD
+  EXPIRED
+  REJECTED
+}
+
+enum AdType {
+  FOR_SALE
+  WANTED
+  FOR_RENT
+  SERVICE
+  JOB
+}
+
+enum CurrencyCode {
+  JOD
+}
+
+enum FuelType {
+  PETROL
+  DIESEL
+  HYBRID
+  ELECTRIC
+  PLUGIN_HYBRID
+}
+
+enum TransmissionType {
+  AUTOMATIC
+  MANUAL
+}
+
+enum VehicleCondition {
+  NEW
+  USED
+}
+
+enum ImportOrigin {
+  USA
+  KOREA
+  JAPAN
+  EUROPE
+  GULF
+  JORDAN
+  OTHER
+}
+
+enum CustomsStatus {
+  CUSTOMS_PAID
+  CUSTOMS_UNPAID
+  TRANSIT
+  OTHER
+}
+
+enum VehicleBodyType {
+  PASSENGER_CAR
+  SEDAN
+  SUV
+  HATCHBACK
+  COUPE
+  PICKUP
+  VAN
+  MINIVAN
+  BUS
+  TRUCK
+  TRAILER
+  MOTORCYCLE
+  HEAVY_EQUIPMENT
+}
+
+enum RealEstateType {
+  APARTMENT
+  VILLA
+  HOUSE
+  RESIDENTIAL_LAND
+  COMMERCIAL_LAND
+  AGRICULTURAL_LAND
+  OFFICE
+  SHOP
+  WAREHOUSE
+  FARM
+}
+
+enum RealEstatePurpose {
+  SALE
+  RENT_MONTHLY
+  RENT_YEARLY
+  RENT_DAILY
+}
+
+enum ReportStatus {
+  PENDING
+  REVIEWED
+  RESOLVED
+  DISMISSED
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+// ----------------------------------------------------------------------------
+// 1. USERS & AUTHENTICATION
+// ----------------------------------------------------------------------------
+
+model User {
+  id                 String    @id @default(uuid()) @db.Uuid
+  email              String?   @unique
+  phone              String    @unique // +9627XXXXXXXX
+  passwordHash       String    @map("password_hash")
+  fullName           String    @map("full_name")
+  avatarUrl          String?   @map("avatar_url")
+  bio                String?
+  role               UserRole  @default(USER)
+  isVerified         Boolean   @default(false) @map("is_verified")
+  isActive           Boolean   @default(true) @map("is_active")
+  whatsappEnabled    Boolean   @default(true) @map("whatsapp_enabled")
+  governorateId      String?   @map("governorate_id") @db.Uuid
+  locationId         String?   @map("location_id") @db.Uuid
+  refreshTokenHash   String?   @map("refresh_token_hash")
+  lastLoginAt        DateTime? @map("last_login_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  governorate        Governorate?   @relation(fields: [governorateId], references: [id])
+  location           Location?      @relation(fields: [locationId], references: [id])
+  ads                Ad[]
+  favorites          Favorite[]
+  reportsSubmitted   Report[]       @relation("ReporterUser")
+  buyerConversations Conversation[] @relation("BuyerConversations")
+  sellerConversations Conversation[] @relation("SellerConversations")
+  messagesSent       Message[]
+  notifications      Notification[]
+  payments           Payment[]
+  subscriptions      Subscription[]
+  adminLogs          AdminLog[]
+
+  @@index([phone])
+  @@index([role, isActive])
+  @@map("users")
+}
+
+// ----------------------------------------------------------------------------
+// 2. JORDANIAN GEOGRAPHICAL HIERARCHY (GOVERNORATES & LOCATIONS)
+// ----------------------------------------------------------------------------
+
+model Governorate {
+  id          String     @id @default(uuid()) @db.Uuid
+  nameAr      String     @unique @map("name_ar")
+  nameEn      String     @unique @map("name_en")
+  slug        String     @unique
+  countryCode String     @default("JO") @map("country_code")
+  sortOrder   Int        @default(0) @map("sort_order")
+  isActive    Boolean    @default(true) @map("is_active")
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+
+  locations   Location[]
+  ads         Ad[]
+  users       User[]
+
+  @@index([slug, isActive])
+  @@map("governorates")
+}
+
+model Location {
+  id            String       @id @default(uuid()) @db.Uuid
+  nameAr        String       @map("name_ar")
+  nameEn        String       @map("name_en")
+  slug          String       @unique
+  governorateId String       @map("governorate_id") @db.Uuid
+  parentId      String?      @map("parent_id") @db.Uuid
+  locationType  LocationType @default(DISTRICT_CITY) @map("location_type")
+  isActive      Boolean      @default(true) @map("is_active")
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+
+  governorate   Governorate  @relation(fields: [governorateId], references: [id], onDelete: Restrict)
+  parent        Location?    @relation("LocationHierarchy", fields: [parentId], references: [id], onDelete: Restrict)
+  children      Location[]   @relation("LocationHierarchy")
+  ads           Ad[]
+  users         User[]
+
+  @@unique([governorateId, nameAr])
+  @@index([governorateId, locationType, isActive])
+  @@index([parentId])
+  @@map("locations")
+}
+
+// ----------------------------------------------------------------------------
+// 3. MARKETPLACE CATEGORIES (12 MAIN JORDANIAN CATEGORIES + SUBCATEGORIES)
+// ----------------------------------------------------------------------------
+
+model Category {
+  id          String     @id @default(uuid()) @db.Uuid
+  nameAr      String     @map("name_ar")
+  nameEn      String     @map("name_en")
+  slug        String     @unique
+  description String?
+  icon        String     @default("tag")
+  parentId    String?    @map("parent_id") @db.Uuid
+  sortOrder   Int        @default(0) @map("sort_order")
+  isActive    Boolean    @default(true) @map("is_active")
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+
+  parent      Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: Restrict)
+  children    Category[] @relation("CategoryHierarchy")
+  ads         Ad[]
+
+  @@index([parentId, sortOrder, isActive])
+  @@map("categories")
+}
+
+// ----------------------------------------------------------------------------
+// 4. VEHICLE REFERENCE DATABASE (BRANDS, MODELS, CATEGORIES, ATTRIBUTES)
+// ----------------------------------------------------------------------------
+
+model VehicleCategory {
+  id        String          @id @default(uuid()) @db.Uuid
+  nameAr    String          @unique @map("name_ar")
+  nameEn    String          @unique @map("name_en")
+  slug      String          @unique
+  bodyType  VehicleBodyType @unique @map("body_type")
+  sortOrder Int             @default(0) @map("sort_order")
+  isActive  Boolean         @default(true) @map("is_active")
+  createdAt DateTime        @default(now()) @map("created_at")
+  updatedAt DateTime        @updatedAt @map("updated_at")
+
+  vehicles  VehicleListing[]
+
+  @@map("vehicle_categories")
+}
+
+model VehicleBrand {
+  id        String           @id @default(uuid()) @db.Uuid
+  nameAr    String           @unique @map("name_ar")
+  nameEn    String           @unique @map("name_en")
+  slug      String           @unique
+  logoUrl   String?          @map("logo_url")
+  isPopular Boolean          @default(false) @map("is_popular")
+  sortOrder Int              @default(0) @map("sort_order")
+  isActive  Boolean          @default(true) @map("is_active")
+  createdAt DateTime         @default(now()) @map("created_at")
+  updatedAt DateTime         @updatedAt @map("updated_at")
+
+  models    VehicleModel[]
+  listings  VehicleListing[]
+
+  @@index([isPopular, sortOrder, isActive])
+  @@map("vehicle_brands")
+}
+
+model VehicleModel {
+  id        String           @id @default(uuid()) @db.Uuid
+  brandId   String           @map("brand_id") @db.Uuid
+  nameAr    String           @map("name_ar")
+  nameEn    String           @map("name_en")
+  slug      String           @unique
+  bodyType  VehicleBodyType  @default(SEDAN) @map("body_type")
+  isActive  Boolean          @default(true) @map("is_active")
+  createdAt DateTime         @default(now()) @map("created_at")
+  updatedAt DateTime         @updatedAt @map("updated_at")
+
+  brand     VehicleBrand     @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  listings  VehicleListing[]
+
+  @@unique([brandId, nameEn])
+  @@index([brandId, isActive])
+  @@map("vehicle_models")
+}
+
+model VehicleAttribute {
+  id            String   @id @default(uuid()) @db.Uuid
+  attributeKey  String   @map("attribute_key")
+  labelAr       String   @map("label_ar")
+  labelEn       String   @map("label_en")
+  optionValue   String   @map("option_value")
+  sortOrder     Int      @default(0) @map("sort_order")
+  isActive      Boolean  @default(true) @map("is_active")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@unique([attributeKey, optionValue])
+  @@index([attributeKey, isActive])
+  @@map("vehicle_attributes")
+}
+
+// ----------------------------------------------------------------------------
+// 5. ADVERTISEMENTS (ADS) & IMAGES (S3 OBJECT KEYS ONLY)
+// ----------------------------------------------------------------------------
+
+model Ad {
+  id              String           @id @default(uuid()) @db.Uuid
+  referenceNumber String           @unique @map("reference_number")
+  userId          String           @map("user_id") @db.Uuid
+  categoryId      String           @map("category_id") @db.Uuid
+  governorateId   String           @map("governorate_id") @db.Uuid
+  locationId      String           @map("location_id") @db.Uuid
+  title           String
+  slug            String           @unique
+  description     String           @db.Text
+  priceJod        Decimal          @map("price_jod") @db.Decimal(12, 2)
+  currency        CurrencyCode     @default(JOD)
+  isNegotiable    Boolean          @default(true) @map("is_negotiable")
+  adType          AdType           @default(FOR_SALE) @map("ad_type")
+  status          AdStatus         @default(ACTIVE)
+  isFeatured      Boolean          @default(false) @map("is_featured")
+  featuredUntil   DateTime?        @map("featured_until")
+  contactPhone    String           @map("contact_phone")
+  allowWhatsapp   Boolean          @default(true) @map("allow_whatsapp")
+  viewsCount      Int              @default(0) @map("views_count")
+  publishedAt     DateTime         @default(now()) @map("published_at")
+  expiresAt       DateTime?        @map("expires_at")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category        Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  governorate     Governorate      @relation(fields: [governorateId], references: [id], onDelete: Restrict)
+  location        Location         @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  images          AdImage[]
+  vehicleListing  VehicleListing?
+  realEstate      RealEstateListing?
+  favorites       Favorite[]
+  reports         Report[]
+  conversations   Conversation[]
+
+  @@index([status, isFeatured, publishedAt(sort: Desc)])
+  @@index([categoryId, status, publishedAt(sort: Desc)])
+  @@index([governorateId, locationId, status])
+  @@index([priceJod])
+  @@index([userId])
+  @@map("ads")
+}
+
+model AdImage {
+  id        String   @id @default(uuid()) @db.Uuid
+  adId      String   @map("ad_id") @db.Uuid
+  s3Key     String   @map("s3_key")
+  imageUrl  String   @map("image_url")
+  altText   String?  @map("alt_text")
+  isPrimary Boolean  @default(false) @map("is_primary")
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  ad        Ad       @relation(fields: [adId], references: [id], onDelete: Cascade)
+
+  @@index([adId, sortOrder])
+  @@map("ad_images")
+}
+
+// ----------------------------------------------------------------------------
+// 6. SPECIALIZED LISTING TABLES: VEHICLES & REAL ESTATE
+// ----------------------------------------------------------------------------
+
+model VehicleListing {
+  id                String           @id @default(uuid()) @db.Uuid
+  adId              String           @unique @map("ad_id") @db.Uuid
+  brandId           String           @map("brand_id") @db.Uuid
+  modelId           String           @map("model_id") @db.Uuid
+  vehicleCategoryId String?          @map("vehicle_category_id") @db.Uuid
+  manufacturingYear Int              @map("manufacturing_year")
+  mileageKm         Int              @map("mileage_km")
+  fuelType          FuelType         @map("fuel_type")
+  transmission      TransmissionType
+  bodyType          VehicleBodyType  @map("body_type")
+  condition         VehicleCondition @default(USED)
+  importOrigin      ImportOrigin     @default(KOREA) @map("import_origin")
+  customsStatus     CustomsStatus    @default(CUSTOMS_PAID) @map("customs_status")
+  exteriorColor     String?          @map("exterior_color")
+  engineCapacityCc  Int?             @map("engine_capacity_cc")
+  createdAt         DateTime         @default(now()) @map("created_at")
+  updatedAt         DateTime         @updatedAt @map("updated_at")
+
+  ad                Ad               @relation(fields: [adId], references: [id], onDelete: Cascade)
+  brand             VehicleBrand     @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  model             VehicleModel     @relation(fields: [modelId], references: [id], onDelete: Restrict)
+  vehicleCategory   VehicleCategory? @relation(fields: [vehicleCategoryId], references: [id], onDelete: SetNull)
+
+  @@index([brandId, modelId, manufacturingYear])
+  @@index([fuelType, transmission, bodyType])
+  @@index([customsStatus, importOrigin])
+  @@map("vehicle_listings")
+}
+
+model RealEstateListing {
+  id           String            @id @default(uuid()) @db.Uuid
+  adId         String            @unique @map("ad_id") @db.Uuid
+  propertyType RealEstateType    @map("property_type")
+  purpose      RealEstatePurpose @default(SALE)
+  areaSqm      Int               @map("area_sqm")
+  bedrooms     Int?
+  bathrooms    Int?
+  floorNumber  Int?              @map("floor_number")
+  isFurnished  Boolean           @default(false) @map("is_furnished")
+  createdAt    DateTime          @default(now()) @map("created_at")
+  updatedAt    DateTime          @updatedAt @map("updated_at")
+
+  ad           Ad                @relation(fields: [adId], references: [id], onDelete: Cascade)
+
+  @@index([propertyType, purpose, areaSqm])
+  @@map("real_estate")
+}
+
+// ----------------------------------------------------------------------------
+// 7. CONVERSATIONS, MESSAGES, FAVORITES, REPORTS, PAYMENTS & ADMIN LOGS
+// ----------------------------------------------------------------------------
+
+model Conversation {
+  id            String    @id @default(uuid()) @db.Uuid
+  adId          String    @map("ad_id") @db.Uuid
+  buyerId       String    @map("buyer_id") @db.Uuid
+  sellerId      String    @map("seller_id") @db.Uuid
+  lastMessageAt DateTime  @default(now()) @map("last_message_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  ad            Ad        @relation(fields: [adId], references: [id], onDelete: Cascade)
+  buyer         User      @relation("BuyerConversations", fields: [buyerId], references: [id], onDelete: Cascade)
+  seller        User      @relation("SellerConversations", fields: [sellerId], references: [id], onDelete: Cascade)
+  messages      Message[]
+
+  @@unique([adId, buyerId, sellerId])
+  @@index([buyerId, lastMessageAt(sort: Desc)])
+  @@index([sellerId, lastMessageAt(sort: Desc)])
+  @@map("conversations")
+}
+
+model Message {
+  id             String       @id @default(uuid()) @db.Uuid
+  conversationId String       @map("conversation_id") @db.Uuid
+  senderId       String       @map("sender_id") @db.Uuid
+  content        String       @db.Text
+  isRead         Boolean      @default(false) @map("is_read")
+  createdAt      DateTime     @default(now()) @map("created_at")
+
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@map("messages")
+}
+
+model Favorite {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  adId      String   @map("ad_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ad        Ad       @relation(fields: [adId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, adId])
+  @@index([userId])
+  @@map("favorites")
+}
+
+model Report {
+  id          String       @id @default(uuid()) @db.Uuid
+  adId        String       @map("ad_id") @db.Uuid
+  reporterId  String       @map("reporter_id") @db.Uuid
+  reason      String
+  details     String?      @db.Text
+  status      ReportStatus @default(PENDING)
+  createdAt   DateTime     @default(now()) @map("created_at")
+  resolvedAt  DateTime?    @map("resolved_at")
+
+  ad          Ad           @relation(fields: [adId], references: [id], onDelete: Cascade)
+  reporter    User         @relation("ReporterUser", fields: [reporterId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@map("reports")
+}
+
+model Payment {
+  id          String        @id @default(uuid()) @db.Uuid
+  userId      String        @map("user_id") @db.Uuid
+  amountJod   Decimal       @map("amount_jod") @db.Decimal(10, 2)
+  currency    CurrencyCode  @default(JOD)
+  purpose     String
+  status      PaymentStatus @default(PENDING)
+  referenceId String?       @unique @map("reference_id")
+  createdAt   DateTime      @default(now()) @map("created_at")
+
+  user        User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, status])
+  @@map("payments")
+}
+
+model Subscription {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  planName  String   @map("plan_name")
+  startsAt  DateTime @default(now()) @map("starts_at")
+  endsAt    DateTime @map("ends_at")
+  isActive  Boolean  @default(true) @map("is_active")
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isActive])
+  @@map("subscriptions")
+}
+
+model Notification {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  title     String
+  body      String
+  linkUrl   String?  @map("link_url")
+  isRead    Boolean  @default(false) @map("is_read")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt(sort: Desc)])
+  @@map("notifications")
+}
+
+model AdminLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  adminId    String   @map("admin_id") @db.Uuid
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id")
+  metadata   Json?
+  ipAddress  String?  @map("ip_address")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  admin      User     @relation(fields: [adminId], references: [id], onDelete: Restrict)
+
+  @@index([adminId, createdAt(sort: Desc)])
+  @@index([entityType, entityId])
+  @@map("admin_logs")
+}

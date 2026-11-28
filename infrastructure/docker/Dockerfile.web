@@ -1,0 +1,35 @@
+# ============================================================================
+# SOOQJORDAN WEB (Next.js) - PRODUCTION DOCKERFILE (Node 24 LTS + Non-Root User)
+# ============================================================================
+FROM node:24-alpine AS builder
+
+WORKDIR /app
+RUN corepack enable && corepack prepare pnpm@9.15.4 --activate
+
+# Next.js inlines NEXT_PUBLIC_* at BUILD time, so pass it as a build arg.
+ARG NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1
+ARG NEXT_PUBLIC_WS_URL=http://localhost:4000
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_WS_URL=$NEXT_PUBLIC_WS_URL
+
+COPY pnpm-workspace.yaml package.json ./
+COPY packages ./packages
+COPY apps/web ./apps/web
+
+RUN pnpm install --frozen-lockfile=false
+RUN DOCKER_BUILD=true pnpm --filter @sooqjordan/web build
+
+FROM node:24-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+ENV TZ=Asia/Amman
+ENV PORT=3000
+
+RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
+
+COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/static ./apps/web/.next/static
+
+USER nextjs
+EXPOSE 3000
+CMD ["node", "apps/web/server.js"]

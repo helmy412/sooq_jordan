@@ -1,0 +1,26 @@
+{
+  "name": "@sooqjordan/database",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "tsx seeds/seed.ts",
+    "db:seed:ads": "tsx seeds/seed-ads.ts",
+    "db:seed:market": "tsx seeds/seed-marketplace.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@prisma/client": "6.4.1"
+  },
+  "devDependencies": {
+    "@sooqjordan/config": "workspace:*",
+    "@types/node": "22.13.4",
+    "argon2": "0.41.1",
+    "prisma": "6.4.1",
+    "tsx": "4.19.2",
+    "typescript": "5.7.3"
+  }
+}
