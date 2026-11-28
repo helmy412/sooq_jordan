@@ -20,6 +20,8 @@
     "db:generate": "pnpm --filter @sooqjordan/database db:generate",
     "db:migrate": "pnpm --filter @sooqjordan/database db:migrate",
     "db:seed": "pnpm --filter @sooqjordan/database db:seed",
+    "db:seed:ads": "pnpm --filter @sooqjordan/database db:seed:ads",
+    "db:seed:market": "pnpm --filter @sooqjordan/database db:seed:market",
     "docker:up": "docker compose up -d",
     "docker:down": "docker compose down"
   },

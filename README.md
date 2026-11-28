@@ -56,6 +56,12 @@ sooqjordan/
 
 ---
 
+### المرحلة 2 – الوحدات المكتملة حالياً
+- **المصادقة والصلاحيات:** `POST /api/v1/auth/register|login|refresh|logout` بـ JWT وتشفير Argon2id وحماية المسارات بحrase `JwtAuthGuard` و `RolesGuard` مع `@Public()` للصفحات العامة.
+- **البحث المتقدم:** `GET /api/v1/ads/search` مع Full-Text Search و Trigram للعربية (`database/migrations/20261123_add_arabic_fts_and_trigram.sql`).
+- **المحادثات الفورية:** Socket.IO على namespace `/chat` مع أحداث `joinConversation` و `sendMessage` و `newMessage`.
+- **الواجهات:** صفحات `/auth` و `/messages` مربوطان بالهوية نفسها (Royal Navy + Premium Gold).
+
 ## 3. التثبيت والتشغيل (Installation & Startup Commands)
 
 ### المتطلبات الأساسية
@@ -85,7 +91,13 @@ sooqjordan/
    pnpm db:generate
    pnpm db:migrate
    pnpm db:seed
+   # اختياري: إعلانات سيارات أردنية تجريبية مخزنة فعلياً في PostgreSQL بالدينار الأردني
+   pnpm db:seed:ads
+   # إعلانات تجريبية غنية (سيارات، عقارات، أثاث وطاولات، حمام وطيور، جوالات، أجهزة، معدات ثقيلة...)
+   pnpm db:seed:market
    ```
+
+> صور الإعلانات التجريبية مجانية من **Pexels** ومحفوظة محلياً في `apps/web/public/media/` (وليست نسخاً من صور مواقع أخرى محمية). تُخزَّن مفاتيح/روابط الصور في PostgreSQL فقط، ولا تُخزَّن الصور داخل قاعدة البيانات.
 
 5. **تشغيل الواجهة الأمامية (Next.js) والخلفية (NestJS):**
    ```bash
