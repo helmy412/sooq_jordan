@@ -39,174 +39,6 @@ export interface JordanianAdCardItem {
   };
 }
 
-const SAMPLE_IMAGES: Record<string, string> = {
-  'ad-jo-101': '/media/p_170811.jpg',
-  'ad-jo-102': '/media/p_3802510.jpg',
-  'ad-jo-103': '/media/p_210019.jpg',
-  'ad-jo-104': '/media/p_170811.jpg',
-  'ad-jo-105': '/media/p_6588599.jpg',
-  'ad-jo-106': '/media/p_3802510.jpg',
-};
-
-export const SAMPLE_JORDANIAN_ADS: JordanianAdCardItem[] = [
-  {
-    id: 'ad-jo-101',
-    referenceNumber: 'SJ-2026-101',
-    title: 'كيا نيرو 2022 هايبرد فحص كامل 7 جيد جمرك جديد',
-    priceJod: 15000,
-    categorySlug: 'cars-vehicles',
-    categoryNameAr: 'السيارات والمركبات',
-    governorateSlug: 'irbid',
-    governorateNameAr: 'إربد',
-    locationNameAr: 'إربد (المدينة)',
-    publishedAtLabel: 'منذ ساعتين',
-    isFeatured: true,
-    sellerName: 'معرض الشمال للسيارات',
-    sellerPhone: '+962795551234',
-    allowWhatsapp: true,
-    vehicle: {
-      brandSlug: 'kia',
-      brandNameAr: 'كيا',
-      modelSlug: 'kia-niro',
-      modelNameAr: 'نيرو',
-      year: 2022,
-      fuelTypeAr: 'هايبرد',
-      transmissionAr: 'أوتوماتيك',
-      originAr: 'وارد كوري',
-      customsStatusAr: 'جمرك أردني (مرخصة)',
-      mileageKm: 42000,
-    },
-  },
-  {
-    id: 'ad-jo-102',
-    referenceNumber: 'SJ-2026-102',
-    title: 'بي واي دي أتو 3 (BYD Atto 3) 2024 كهرباء كاملة الإضافات',
-    priceJod: 18500,
-    categorySlug: 'cars-vehicles',
-    categoryNameAr: 'السيارات والمركبات',
-    governorateSlug: 'amman',
-    governorateNameAr: 'عمّان',
-    locationNameAr: 'خلدا',
-    publishedAtLabel: 'منذ 3 ساعات',
-    isFeatured: true,
-    sellerName: 'أبو زيد للسيارات الكهربائية',
-    sellerPhone: '+962798887766',
-    allowWhatsapp: true,
-    vehicle: {
-      brandSlug: 'byd',
-      brandNameAr: 'بي واي دي',
-      modelSlug: 'byd-atto-3',
-      modelNameAr: 'أتو 3 (Atto 3)',
-      year: 2024,
-      fuelTypeAr: 'كهرباء',
-      transmissionAr: 'أوتوماتيك',
-      originAr: 'وكالة الأردن (محلي)',
-      customsStatusAr: 'جمرك أردني (مرخصة)',
-      mileageKm: 11000,
-    },
-  },
-  {
-    id: 'ad-jo-103',
-    referenceNumber: 'SJ-2026-103',
-    title: 'هيونداي أفانتي 2020 وارد كوري المنطقة الحرة الزرقاء',
-    priceJod: 11800,
-    categorySlug: 'cars-vehicles',
-    categoryNameAr: 'السيارات والمركبات',
-    governorateSlug: 'zarqa',
-    governorateNameAr: 'الزرقاء',
-    locationNameAr: 'المنطقة الحرة - الزرقاء',
-    publishedAtLabel: 'منذ 5 ساعات',
-    isFeatured: false,
-    sellerName: 'شركة الحرة لتجارة السيارات',
-    sellerPhone: '+962786665544',
-    allowWhatsapp: true,
-    vehicle: {
-      brandSlug: 'hyundai',
-      brandNameAr: 'هيونداي',
-      modelSlug: 'hyundai-avante',
-      modelNameAr: 'أفانتي',
-      year: 2020,
-      fuelTypeAr: 'بنزين',
-      transmissionAr: 'أوتوماتيك',
-      originAr: 'وارد كوري',
-      customsStatusAr: 'حرة (جمرك غير مدفوع)',
-      mileageKm: 68000,
-    },
-  },
-  {
-    id: 'ad-jo-104',
-    referenceNumber: 'SJ-2026-104',
-    title: 'تويوتا كامري 2021 هايبرد وارد أمريكي فحص كامل',
-    priceJod: 17200,
-    categorySlug: 'cars-vehicles',
-    categoryNameAr: 'السيارات والمركبات',
-    governorateSlug: 'amman',
-    governorateNameAr: 'عمّان',
-    locationNameAr: 'تلاع العلي',
-    publishedAtLabel: 'منذ يوم',
-    isFeatured: false,
-    sellerName: 'محمد العجارمة',
-    sellerPhone: '+962779998877',
-    allowWhatsapp: true,
-    vehicle: {
-      brandSlug: 'toyota',
-      brandNameAr: 'تويوتا',
-      modelSlug: 'toyota-camry',
-      modelNameAr: 'كامري',
-      year: 2021,
-      fuelTypeAr: 'هايبرد',
-      transmissionAr: 'أوتوماتيك',
-      originAr: 'وارد أمريكي',
-      customsStatusAr: 'جمرك أردني (مرخصة)',
-      mileageKm: 54000,
-    },
-  },
-  {
-    id: 'ad-jo-105',
-    referenceNumber: 'SJ-2026-105',
-    title: 'شقة طابقية للبيع 185 متر في الجبيهة إطلالة مميزة',
-    priceJod: 78000,
-    categorySlug: 'real-estate',
-    categoryNameAr: 'العقارات والأراضي',
-    governorateSlug: 'amman',
-    governorateNameAr: 'عمّان',
-    locationNameAr: 'الجبيهة',
-    publishedAtLabel: 'منذ يوم',
-    isFeatured: true,
-    sellerName: 'المهندس طارق العقاري',
-    sellerPhone: '+962791112233',
-    allowWhatsapp: true,
-  },
-  {
-    id: 'ad-jo-106',
-    referenceNumber: 'SJ-2026-106',
-    title: 'فولكسفاغن ID.4 Crozz موديل 2023 بطارية كبيرة',
-    priceJod: 19900,
-    categorySlug: 'cars-vehicles',
-    categoryNameAr: 'السيارات والمركبات',
-    governorateSlug: 'balqa',
-    governorateNameAr: 'البلقاء',
-    locationNameAr: 'السلط',
-    publishedAtLabel: 'منذ يومين',
-    isFeatured: false,
-    sellerName: 'عمر النسور',
-    sellerPhone: '+962793334455',
-    allowWhatsapp: true,
-    vehicle: {
-      brandSlug: 'volkswagen',
-      brandNameAr: 'فولكسفاغن',
-      modelSlug: 'vw-id4',
-      modelNameAr: 'ID.4',
-      year: 2023,
-      fuelTypeAr: 'كهرباء',
-      transmissionAr: 'أوتوماتيك',
-      originAr: 'أخرى',
-      customsStatusAr: 'جمرك أردني (مرخصة)',
-      mileageKm: 19000,
-    },
-  },
-];
-
 interface MarketplaceExplorerProps {
   governorates: GovernorateWithLocations[];
   brands: VehicleBrandWithModels[];
@@ -227,31 +59,27 @@ export function MarketplaceExplorer({
   const [selectedFuelAr, setSelectedFuelAr] = useState<string>('ALL');
   const [maxPriceJod, setMaxPriceJod] = useState<string>('');
 
-  // Real ads from PostgreSQL via NestJS REST API; sample data is only a fallback.
+  // Public listings come only from the real ads API.
   const [apiAds, setApiAds] = useState<JordanianAdCardItem[]>([]);
-  const [apiSource, setApiSource] = useState<'loading' | 'database' | 'sample'>('loading');
+  const [apiSource, setApiSource] = useState<'loading' | 'available' | 'unavailable'>('loading');
 
   useEffect(() => {
     let active = true;
     fetchLatestAdsFromApi(24)
       .then((ads) => {
         if (!active) return;
-        if (ads.length > 0) {
-          setApiAds(ads);
-          setApiSource('database');
-        } else {
-          setApiSource('sample');
-        }
+        setApiAds(ads);
+        setApiSource('available');
       })
       .catch(() => {
-        if (active) setApiSource('sample');
+        if (active) setApiSource('unavailable');
       });
     return () => {
       active = false;
     };
   }, []);
 
-  const allAds = apiSource === 'database' ? apiAds : SAMPLE_JORDANIAN_ADS;
+  const allAds = apiAds;
 
   // Cascading Governorate -> Cities
   const availableLocations = useMemo(() => {
@@ -518,14 +346,20 @@ export function MarketplaceExplorer({
               أحدث الإعلانات في الأردن ({filteredAds.length} إعلان)
             </h2>
             <p className="text-xs text-muted">
-              {apiSource === 'database'
-                ? '✅ بيانات مباشرة من PostgreSQL عبر NestJS API · الأسعار بالدينار الأردني (د.أ)'
-                : apiSource === 'loading'
-                  ? 'جاري جلب الإعلانات من قاعدة بيانات سوق الأردن...'
-                  : 'إعلانات تجريبية للعرض · شغّل PostgreSQL و NestJS لعرض البيانات الحقيقية'}
+              {apiSource === 'loading'
+                ? 'جاري تحميل الإعلانات...'
+                : apiSource === 'unavailable'
+                  ? 'تعذر تحميل الإعلانات حالياً. يرجى المحاولة لاحقاً.'
+                  : 'الأسعار بالدينار الأردني (د.أ)'}
             </p>
           </div>
         </div>
+
+        {apiSource === 'available' && filteredAds.length === 0 ? (
+          <p className="rounded-xl border border-line bg-surface p-6 text-center text-muted">
+            لا توجد إعلانات متاحة حالياً.
+          </p>
+        ) : null}
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {filteredAds.map((ad) => (
@@ -539,7 +373,7 @@ export function MarketplaceExplorer({
                 {/* Listing Image */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={ad.imageUrl ?? SAMPLE_IMAGES[ad.id] ?? '/media/p_276724.jpg'}
+                  src={ad.imageUrl ?? '/media/p_276724.jpg'}
                   alt={ad.title}
                   loading="lazy"
                   className="w-full h-40 object-cover rounded-xl border border-line mb-3 bg-surface-secondary"
