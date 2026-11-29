@@ -195,7 +195,7 @@ export default function AdDetailPage() {
 
       {ad.isDemo && (
         <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900" role="status">
-          هذا إعلان تجريبي لعرض طريقة ظهور التفاصيل. يرجى التحقق من بيانات السيارة والبائع قبل أي تواصل أو شراء.
+          هذه بيانات توضيحية وقد لا تمثل إعلاناً فعلياً. يرجى التحقق من بيانات السيارة والبائع قبل أي تواصل أو شراء.
         </div>
       )}
 
