@@ -193,12 +193,6 @@ export default function AdDetailPage() {
         <span className="font-bold text-content">{ad.title}</span>
       </nav>
 
-      {ad.isDemo && (
-        <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900" role="status">
-          هذه بيانات توضيحية وقد لا تمثل إعلاناً فعلياً. يرجى التحقق من بيانات السيارة والبائع قبل أي تواصل أو شراء.
-        </div>
-      )}
-
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         {/* Gallery + Description */}
         <div className="lg:col-span-2 space-y-6">
