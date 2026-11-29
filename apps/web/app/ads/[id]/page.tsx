@@ -76,6 +76,9 @@ export default function AdDetailPage() {
 
   useEffect(() => {
     let active = true;
+    setError('');
+    setAd(null);
+    setActiveImage(0);
     setLoading(true);
     fetchAdByIdFromApi(id)
       .then((data) => {
@@ -189,6 +192,12 @@ export default function AdDetailPage() {
         <span>/</span>
         <span className="font-bold text-content">{ad.title}</span>
       </nav>
+
+      {ad.isDemo && (
+        <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900" role="status">
+          هذا إعلان تجريبي لعرض طريقة ظهور التفاصيل. يرجى التحقق من بيانات السيارة والبائع قبل أي تواصل أو شراء.
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         {/* Gallery + Description */}
