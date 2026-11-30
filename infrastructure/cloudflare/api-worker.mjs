@@ -2,6 +2,7 @@ import { DurableObject } from 'cloudflare:workers';
 
 const API_PORT = 4000;
 const HEALTH_PATH = '/api/v1/health';
+const ACCOUNT_PATHS = new Set(['/api/v1/auth/register', '/api/v1/auth/login', '/api/v1/auth/refresh']);
 const IDLE_TIMEOUT_MS = 120_000;
 
 export class SooqJordanApi extends DurableObject {
@@ -72,7 +73,7 @@ export class SooqJordanApi extends DurableObject {
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
-    if (pathname !== HEALTH_PATH && !pathname.startsWith('/api/v1/auth/')) {
+    if (pathname !== HEALTH_PATH && !ACCOUNT_PATHS.has(pathname)) {
       return new Response('Not found', { status: 404 });
     }
 

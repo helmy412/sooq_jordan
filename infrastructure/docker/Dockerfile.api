@@ -15,12 +15,17 @@ COPY apps/web/package.json ./apps/web/package.json
 
 RUN pnpm --filter @sooqjordan/api... --filter @sooqjordan/database... install --frozen-lockfile
 RUN pnpm --filter @sooqjordan/database db:generate
-RUN pnpm --filter @sooqjordan/api build
+ARG API_ENTRYPOINT=main
+RUN if [ "$API_ENTRYPOINT" = accounts-main ]; then \
+      pnpm --filter @sooqjordan/api exec tsc -p tsconfig.accounts.json; \
+    else pnpm --filter @sooqjordan/api build; fi
 
 FROM node:24-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV TZ=Asia/Amman
+ARG API_ENTRYPOINT=main
+ENV API_ENTRYPOINT=${API_ENTRYPOINT}
 
 RUN apk add --no-cache openssl \
   && addgroup --system --gid 1001 nodejs \
@@ -35,4 +40,4 @@ COPY --from=builder --chown=nestjs:nodejs /app/database/prisma ./prisma
 
 USER nestjs
 EXPOSE 4000
-CMD ["sh", "-c", "if [ -n \"$MIGRATION_DATABASE_URL\" ]; then DATABASE_URL=\"$MIGRATION_DATABASE_URL\" node database/node_modules/prisma/build/index.js migrate deploy --schema prisma/schema.prisma || exit $?; fi; exec node apps/api/dist/main.js"]
+CMD ["sh", "-c", "if [ -n \"$MIGRATION_DATABASE_URL\" ]; then DATABASE_URL=\"$MIGRATION_DATABASE_URL\" node database/node_modules/prisma/build/index.js migrate deploy --schema prisma/schema.prisma || exit $?; fi; exec node \"apps/api/dist/$API_ENTRYPOINT.js\""]

@@ -9,7 +9,8 @@
       "images": {
         "base": {
           "dockerfile": "../docker/Dockerfile.api",
-          "build_context": "../.."
+          "build_context": "../..",
+          "build_vars": { "API_ENTRYPOINT": "accounts-main" }
         }
       }
     }
