@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import IntlTelInput from '@intl-tel-input/react/with-utils';
-import arabicPhoneTranslations from 'intl-tel-input/locale/ar';
+import { ar as arabicPhoneTranslations } from 'intl-tel-input/locale';
 import 'intl-tel-input/styles';
 import styles from './phone-input.module.css';
 
