@@ -108,9 +108,15 @@ importers:
 
   apps/web:
     dependencies:
+      '@intl-tel-input/react':
+        specifier: 29.5.12
+        version: 29.5.12(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
       '@sooqjordan/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      intl-tel-input:
+        specifier: 29.5.12
+        version: 29.5.12
       next:
         specifier: 15.5.29
         version: 15.5.29(@playwright/test@1.50.1)(@types/node@22.13.4)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
@@ -1428,6 +1434,12 @@ packages:
     peerDependenciesMeta:
       '@types/node':
         optional: true
+
+  '@intl-tel-input/react@29.5.12':
+    resolution: {integrity: sha512-QPF3D1TGMFDUNJrTK6nlCvedB53c+7cTvTVSjCPbiBmxpUAIePHokPlnRdjglz4ZsojyZIPBI4gzHtigejD51Q==}
+    peerDependencies:
+      react: '>=18'
+      react-dom: '>=18'
 
   '@ioredis/commands@1.11.0':
     resolution: {integrity: sha512-tuMmOu6dtyGFv/fzCjtapCJj/zgoHaFsqs3wKsroJSRXtlLmyL/t+B7uaQiavGk1F3WWFQcUqZwk92bpp9jKcA==}
@@ -3169,6 +3181,9 @@ packages:
 
   inherits@2.0.4:
     resolution: {integrity: sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ==}
+
+  intl-tel-input@29.5.12:
+    resolution: {integrity: sha512-9Q6qa//byX4fpNbVy2o54SCLjYG+V4a4FCxK6x32PPy8tJFBoGYjVxFg7maTJP9FAMBm8Hl3en7/ZAB6CJYtgw==}
 
   ioredis@5.5.0:
     resolution: {integrity: sha512-7CutT89g23FfSa8MDoIFs2GYYa0PaNiW/OrT+nRyjRXHDZd17HmIgy+reOQ/yhh72NznNjGuS8kbCAcA4Ro4mw==}
@@ -6392,6 +6407,12 @@ snapshots:
     optionalDependencies:
       '@types/node': 22.13.4
 
+  '@intl-tel-input/react@29.5.12(react-dom@19.0.0(react@19.0.0))(react@19.0.0)':
+    dependencies:
+      intl-tel-input: 29.5.12
+      react: 19.0.0
+      react-dom: 19.0.0(react@19.0.0)
+
   '@ioredis/commands@1.11.0': {}
 
   '@isaacs/cliui@9.0.0': {}
@@ -8463,6 +8484,8 @@ snapshots:
       wrappy: 1.0.2
 
   inherits@2.0.4: {}
+
+  intl-tel-input@29.5.12: {}
 
   ioredis@5.5.0:
     dependencies:

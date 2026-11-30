@@ -12,7 +12,9 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@intl-tel-input/react": "29.5.12",
     "@sooqjordan/shared": "workspace:*",
+    "intl-tel-input": "29.5.12",
     "next": "15.5.29",
     "react": "19.0.0",
     "react-dom": "19.0.0"

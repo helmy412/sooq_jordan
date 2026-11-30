@@ -1,6 +1,9 @@
 'use client';
 
 import { useState } from 'react';
+import IntlTelInput from '@intl-tel-input/react/with-utils';
+import arabicPhoneTranslations from 'intl-tel-input/locale/ar';
+import 'intl-tel-input/styles';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api/v1';
 
@@ -8,6 +11,7 @@ export default function AuthPage() {
   const [mode, setMode] = useState<'LOGIN' | 'REGISTER'>('LOGIN');
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
+  const [phoneIsValid, setPhoneIsValid] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -15,11 +19,7 @@ export default function AuthPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const internationalPhone = phone.trim()
-      .replace(/[٠-٩۰-۹]/g, (digit) => String(digit.charCodeAt(0) & 15))
-      .replace(/[\s()-]/g, '')
-      .replace(/^00/, '+');
-    if (!/^\+[1-9]\d{1,14}$/.test(internationalPhone)) {
+    if (!phoneIsValid) {
       setStatusMessage('⚠️ أدخل رقم الجوال مع مفتاح الدولة، مثل +962791234567');
       return;
     }
@@ -28,8 +28,8 @@ export default function AuthPage() {
     try {
       const payload =
         mode === 'LOGIN'
-          ? { identifier: internationalPhone, password }
-          : { fullName, phone: internationalPhone, email, password };
+          ? { identifier: phone, password }
+          : { fullName, phone, email, password };
 
       const res = await fetch(`${API_BASE_URL}/auth/${mode === 'LOGIN' ? 'login' : 'register'}`, {
         method: 'POST',
@@ -67,7 +67,7 @@ export default function AuthPage() {
             {mode === 'LOGIN' ? 'تسجيل الدخول إلى سوق الأردن' : 'إنشاء حساب جديد في سوق الأردن'}
           </h1>
           <p className="text-xs text-muted">
-            أدخل رقم الجوال مع مفتاح الدولة
+            اختر الدولة أو أدخل رقم الجوال بصيغته الدولية
           </p>
         </div>
 
@@ -119,17 +119,24 @@ export default function AuthPage() {
 
           <div>
             <label htmlFor="auth-phone" className="block text-xs font-extrabold text-content mb-1">رقم الجوال *</label>
-            <input
-              id="auth-phone"
-              type="tel"
-              autoComplete="tel"
-              dir="ltr"
-              required
-              value={phone}
-              onChange={(event) => setPhone(event.target.value)}
-              placeholder="+962791234567"
-              className="w-full rounded-xl border border-line bg-page px-3.5 py-2.5 text-left text-sm font-semibold focus:outline-none focus:border-brand-500"
-            />
+            <div dir="ltr">
+              <IntlTelInput
+                initialCountry="jo"
+                separateDialCode
+                allowedNumberTypes={null}
+                classNames={{ container: 'w-full' }}
+                countryNameLocale="ar"
+                uiTranslations={arabicPhoneTranslations}
+                onChangeNumber={setPhone}
+                onChangeValidity={setPhoneIsValid}
+                inputProps={{
+                  id: 'auth-phone',
+                  autoComplete: 'tel',
+                  required: true,
+                  className: 'w-full rounded-xl border border-line bg-page py-2.5 pe-3.5 text-left text-sm font-semibold focus:outline-none focus:border-brand-500',
+                }}
+              />
+            </div>
           </div>
 
           {mode === 'REGISTER' && (
