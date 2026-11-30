@@ -140,6 +140,14 @@ enum PaymentStatus {
 // 1. USERS & AUTHENTICATION
 // ----------------------------------------------------------------------------
 
+model RegistrationEmailCode {
+  email     String   @id
+  digest    String
+  sentAt    DateTime
+  expiresAt DateTime
+  attempts  Int      @default(0)
+}
+
 model User {
   id                 String    @id @default(uuid()) @db.Uuid
   email              String?   @unique

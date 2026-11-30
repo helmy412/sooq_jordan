@@ -7,6 +7,7 @@ import {
   IsUUID,
   Matches,
   MinLength,
+  MaxLength,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
@@ -31,6 +32,10 @@ export class RegisterUserDto {
   @IsEmail({}, { message: 'البريد الإلكتروني غير صالح' })
   email?: string;
 
+  @IsOptional()
+  @Matches(/^\d{6}$/)
+  verificationCode?: string;
+
   @ApiProperty({ example: 'StrongPass#2026' })
   @IsString()
   @MinLength(8, { message: 'كلمة المرور يجب أن لا تقل عن 8 خانات' })
@@ -50,6 +55,12 @@ export class RegisterUserDto {
   @IsOptional()
   @IsBoolean()
   whatsappEnabled?: boolean = true;
+}
+
+export class SendRegistrationCodeDto {
+  @IsEmail({}, { message: 'البريد الإلكتروني غير صالح' })
+  @MaxLength(254)
+  email: string;
 }
 
 export class LoginUserDto {

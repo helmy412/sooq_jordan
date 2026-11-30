@@ -1,7 +1,8 @@
 import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
-import { LoginUserDto, RefreshTokenDto, RegisterUserDto } from './dto/auth.dto';
+import { LoginUserDto, RefreshTokenDto, RegisterUserDto, SendRegistrationCodeDto } from './dto/auth.dto';
+import { Throttle } from '@nestjs/throttler';
 import { Public } from '../common/decorators/public.decorator';
 
 @ApiTags('Auth (Jordanian Phone +962 / Email + JWT + Argon2id)')
@@ -9,6 +10,13 @@ import { Public } from '../common/decorators/public.decorator';
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
+
+  @Post('register/send-code')
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  sendCode(@Body() dto: SendRegistrationCodeDto) {
+    return this.authService.sendRegistrationCode(dto.email);
+  }
 
   @Post('register')
   @ApiOperation({ summary: 'Register a new Jordanian user account (+962 phone & email)' })

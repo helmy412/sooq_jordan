@@ -2,7 +2,12 @@ import { DurableObject } from 'cloudflare:workers';
 
 const API_PORT = 4000;
 const HEALTH_PATH = '/api/v1/health';
-const ACCOUNT_PATHS = new Set(['/api/v1/auth/register', '/api/v1/auth/login', '/api/v1/auth/refresh']);
+const ACCOUNT_PATHS = new Set([
+  '/api/v1/auth/register',
+  '/api/v1/auth/register/send-code',
+  '/api/v1/auth/login',
+  '/api/v1/auth/refresh',
+]);
 const IDLE_TIMEOUT_MS = 120_000;
 
 export class SooqJordanApi extends DurableObject {
@@ -41,6 +46,11 @@ export class SooqJordanApi extends DurableObject {
           JWT_ACCESS_SECRET,
           JWT_REFRESH_SECRET,
           MIGRATION_DATABASE_URL: this.env.MIGRATION_DATABASE_URL ?? '',
+          REQUIRE_REGISTRATION_EMAIL_CODE: this.env.REQUIRE_REGISTRATION_EMAIL_CODE ?? 'false',
+          REGISTRATION_EMAIL_CODE_SECRET: this.env.REGISTRATION_EMAIL_CODE_SECRET ?? '',
+          REGISTRATION_EMAIL_FROM: this.env.REGISTRATION_EMAIL_FROM ?? '',
+          REGISTRATION_EMAIL_TEST_RECIPIENT: this.env.REGISTRATION_EMAIL_TEST_RECIPIENT ?? '',
+          RESEND_API_KEY: this.env.RESEND_API_KEY ?? '',
           CORS_ORIGINS: 'https://www.sooqjordan.com,https://sooqjordan.com',
         },
       });

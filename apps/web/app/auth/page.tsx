@@ -8,6 +8,7 @@ import styles from './phone-input.module.css';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL
   ?? (process.env.NODE_ENV === 'production' ? '/api/v1' : 'http://localhost:4000/api/v1');
+const REQUIRE_EMAIL_CODE = process.env.NEXT_PUBLIC_REQUIRE_REGISTRATION_EMAIL_CODE === 'true';
 
 const PHONE_COUNTRIES = [
   'jo', 'ps', 'il', 'sa', 'dz', 'sd', 'so', 'iq', 'kw', 'ma',
@@ -20,14 +21,51 @@ export default function AuthPage() {
   const [phone, setPhone] = useState('');
   const [phoneIsValid, setPhoneIsValid] = useState(false);
   const [email, setEmail] = useState('');
+  const [codeEmail, setCodeEmail] = useState('');
+  const [verificationCode, setVerificationCode] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
+
+  async function sendEmailCode() {
+    const recipient = email.trim().toLowerCase();
+    if (!recipient) {
+      setStatusMessage('⚠️ أدخل بريدك الإلكتروني أولًا.');
+      return;
+    }
+    setBusy(true);
+    setStatusMessage('');
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/register/send-code`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: recipient }),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        setStatusMessage(`⚠️ ${Array.isArray(result.message) ? result.message.join('، ') : result.message}`);
+        return;
+      }
+      setCodeEmail(recipient);
+      setVerificationCode('');
+      setStatusMessage('✅ أُرسل الرمز إلى بريدك الإلكتروني. الرمز صالح لمدة 10 دقائق.');
+    } catch {
+      setStatusMessage('⚠️ تعذّر إرسال الرمز. حاول مرة أخرى بعد قليل.');
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!phoneIsValid) {
       setStatusMessage('⚠️ أدخل رقم الجوال مع مفتاح الدولة، مثل +962791234567');
+      return;
+    }
+    const recipient = email.trim().toLowerCase();
+    if (mode === 'REGISTER' && REQUIRE_EMAIL_CODE
+      && (!recipient || recipient !== codeEmail || !/^\d{6}$/.test(verificationCode))) {
+      setStatusMessage('⚠️ اطلب رمز التحقق لبريدك الإلكتروني وأدخل الرمز المكوّن من 6 أرقام.');
       return;
     }
     setBusy(true);
@@ -36,7 +74,8 @@ export default function AuthPage() {
       const payload =
         mode === 'LOGIN'
           ? { identifier: phone, password }
-          : { fullName, phone, email, password };
+          : { fullName, phone, email: REQUIRE_EMAIL_CODE ? recipient : email || undefined, password,
+              ...(REQUIRE_EMAIL_CODE ? { verificationCode } : {}) };
 
       const res = await fetch(`${API_BASE_URL}/auth/${mode === 'LOGIN' ? 'login' : 'register'}`, {
         method: 'POST',
@@ -81,6 +120,7 @@ export default function AuthPage() {
         <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-page border border-line">
           <button
             type="button"
+            disabled={busy}
             onClick={() => {
               setMode('LOGIN');
               setStatusMessage('');
@@ -95,6 +135,7 @@ export default function AuthPage() {
           </button>
           <button
             type="button"
+            disabled={busy}
             onClick={() => {
               setMode('REGISTER');
               setStatusMessage('');
@@ -151,17 +192,35 @@ export default function AuthPage() {
 
           {mode === 'REGISTER' && (
             <div>
-              <label className="block text-xs font-extrabold text-content mb-1">
-                البريد الإلكتروني (اختياري)
+              <label htmlFor="auth-email" className="block text-xs font-extrabold text-content mb-1">
+                {REQUIRE_EMAIL_CODE ? 'البريد الإلكتروني *' : 'البريد الإلكتروني (اختياري)'}
               </label>
               <input
                 type="email"
+                id="auth-email"
+                autoComplete="email"
+                required={REQUIRE_EMAIL_CODE}
+                disabled={busy}
                 dir="ltr"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="( تعبئة البريد الإلكتروني )"
                 className="w-full rounded-xl border border-line bg-page px-3.5 py-2.5 text-sm font-semibold text-left focus:outline-none focus:border-brand-500"
               />
+              {REQUIRE_EMAIL_CODE && (
+                <div className="mt-2 space-y-2">
+                  <button type="button" disabled={busy || !email}
+                    onClick={sendEmailCode}
+                    className="rounded-lg border border-brand-500 px-3 py-2 text-xs font-bold text-brand-700 disabled:opacity-50">
+                    {codeEmail === email.trim().toLowerCase() ? 'إعادة إرسال الرمز' : 'إرسال رمز التحقق'}
+                  </button>
+                  <label htmlFor="auth-email-code" className="block text-xs font-extrabold text-content">رمز البريد الإلكتروني *</label>
+                  <input id="auth-email-code" type="text" inputMode="numeric" autoComplete="one-time-code"
+                    dir="ltr" maxLength={6} required value={verificationCode}
+                    onChange={(event) => setVerificationCode(event.target.value.replace(/[^0-9]/g, ''))}
+                    className="w-full rounded-xl border border-line bg-page px-3.5 py-2.5 text-sm" />
+                </div>
+              )}
             </div>
           )}
 
