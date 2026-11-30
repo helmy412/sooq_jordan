@@ -4,8 +4,14 @@ import { useState } from 'react';
 import IntlTelInput from '@intl-tel-input/react/with-utils';
 import arabicPhoneTranslations from 'intl-tel-input/locale/ar';
 import 'intl-tel-input/styles';
+import styles from './phone-input.module.css';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api/v1';
+
+const PHONE_COUNTRIES = [
+  'jo', 'ps', 'il', 'sa', 'dz', 'sd', 'so', 'iq', 'kw', 'ma',
+  'ye', 'tr', 'tn', 'km', 'dj', 'sy', 'om', 'qa', 'lb', 'ly', 'eg', 'mr', 'bh', 'ae',
+] as const;
 
 export default function AuthPage() {
   const [mode, setMode] = useState<'LOGIN' | 'REGISTER'>('LOGIN');
@@ -122,10 +128,13 @@ export default function AuthPage() {
             <div dir="ltr">
               <IntlTelInput
                 initialCountry="jo"
+                onlyCountries={[...PHONE_COUNTRIES]}
+                countryOrder={[...PHONE_COUNTRIES]}
                 separateDialCode
                 allowedNumberTypes={null}
-                classNames={{ container: 'w-full' }}
+                classNames={{ container: `w-full ${styles.phoneCountries}`, countrySelector: styles.phoneCountries }}
                 countryNameLocale="ar"
+                countryNameOverrides={{ ps: 'فلسطين', il: 'فلسطين' }}
                 uiTranslations={arabicPhoneTranslations}
                 onChangeNumber={setPhone}
                 onChangeValidity={setPhoneIsValid}

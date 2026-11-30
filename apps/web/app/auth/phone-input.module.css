@@ -1,0 +1,4 @@
+.phoneCountries :global(.iti__il) {
+  /* Use the Palestinian flag for the +972 option in this picker. */
+  --iti-flag-offset: -178;
+}
