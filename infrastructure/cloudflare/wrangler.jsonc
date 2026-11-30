@@ -1,0 +1,24 @@
+{
+  "name": "sooq-jordan-api",
+  "main": "api-worker.mjs",
+  "compatibility_date": "2026-11-30",
+  "containers": [
+    {
+      "class_name": "SooqJordanApi",
+      "scheduling_policy": "durable_object",
+      "images": {
+        "base": {
+          "dockerfile": "../docker/Dockerfile.api",
+          "build_context": "../.."
+        }
+      }
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "API", "class_name": "SooqJordanApi" }]
+  },
+  "exports": {
+    "SooqJordanApi": { "type": "durable-object", "storage": "sqlite" }
+  },
+  "observability": { "enabled": true }
+}
