@@ -18,11 +18,11 @@ export class RegisterUserDto {
 
   @ApiProperty({
     example: '+962791234567',
-    description: 'Jordanian mobile phone number (+96277..., +96278..., +96279...)',
+    description: 'International phone number in E.164 format, for example +962791234567',
   })
   @IsNotEmpty()
-  @Matches(/^\+9627[789]\d{7}$/, {
-    message: 'رقم الهاتف يجب أن يكون رقم موبايل أردني صحيح بصيغة +9627XXXXXXXX',
+  @Matches(/^\+[1-9]\d{1,14}$/, {
+    message: 'رقم الهاتف يجب أن يكون بصيغة دولية صحيحة مثل +962791234567',
   })
   phone: string;
 
@@ -55,7 +55,7 @@ export class RegisterUserDto {
 export class LoginUserDto {
   @ApiProperty({
     example: '+962791234567',
-    description: 'Jordanian phone number (+9627XXXXXXXX) or email address',
+    description: 'International phone number in E.164 format or email address',
   })
   @IsString()
   @IsNotEmpty()

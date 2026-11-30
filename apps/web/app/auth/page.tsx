@@ -15,9 +15,12 @@ export default function AuthPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const jordanPhoneRegex = /^\+9627[789]\d{7}$/;
-    if (!jordanPhoneRegex.test(phone)) {
-      setStatusMessage('⚠️ يرجى إدخال رقم موبايل أردني صحيح بصيغة +9627XXXXXXXX (زين، أورانج، أمنية)');
+    const internationalPhone = phone.trim()
+      .replace(/[٠-٩۰-۹]/g, (digit) => String(digit.charCodeAt(0) & 15))
+      .replace(/[\s()-]/g, '')
+      .replace(/^00/, '+');
+    if (!/^\+[1-9]\d{1,14}$/.test(internationalPhone)) {
+      setStatusMessage('⚠️ أدخل رقم الجوال مع مفتاح الدولة، مثل +962791234567');
       return;
     }
     setBusy(true);
@@ -25,8 +28,8 @@ export default function AuthPage() {
     try {
       const payload =
         mode === 'LOGIN'
-          ? { identifier: phone, password }
-          : { fullName, phone, email, password };
+          ? { identifier: internationalPhone, password }
+          : { fullName, phone: internationalPhone, email, password };
 
       const res = await fetch(`${API_BASE_URL}/auth/${mode === 'LOGIN' ? 'login' : 'register'}`, {
         method: 'POST',
@@ -64,7 +67,7 @@ export default function AuthPage() {
             {mode === 'LOGIN' ? 'تسجيل الدخول إلى سوق الأردن' : 'إنشاء حساب جديد في سوق الأردن'}
           </h1>
           <p className="text-xs text-muted">
-            التسجيل متاح بأرقام الهواتف الأردنية (+962) والبريد الإلكتروني مع حماية Argon2id و JWT
+            أدخل رقم الجوال مع مفتاح الدولة
           </p>
         </div>
 
@@ -115,17 +118,17 @@ export default function AuthPage() {
           )}
 
           <div>
-            <label className="block text-xs font-extrabold text-content mb-1">
-              رقم الموبايل الأردني (+96277 / +96278 / +96279) *
-            </label>
+            <label htmlFor="auth-phone" className="block text-xs font-extrabold text-content mb-1">رقم الجوال *</label>
             <input
-              type="text"
+              id="auth-phone"
+              type="tel"
+              autoComplete="tel"
               dir="ltr"
               required
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="( تعبئة الرقم - مثال: +962791234567 )"
-              className="w-full rounded-xl border border-line bg-page px-3.5 py-2.5 text-sm font-semibold text-left focus:outline-none focus:border-brand-500"
+              onChange={(event) => setPhone(event.target.value)}
+              placeholder="+962791234567"
+              className="w-full rounded-xl border border-line bg-page px-3.5 py-2.5 text-left text-sm font-semibold focus:outline-none focus:border-brand-500"
             />
           </div>
 
