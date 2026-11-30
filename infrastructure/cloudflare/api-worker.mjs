@@ -39,7 +39,7 @@ export class SooqJordanApi extends DurableObject {
           DATABASE_URL,
           JWT_ACCESS_SECRET,
           JWT_REFRESH_SECRET,
-          RUN_DATABASE_MIGRATIONS: '1',
+          MIGRATION_DATABASE_URL: this.env.MIGRATION_DATABASE_URL ?? '',
           CORS_ORIGINS: 'https://www.sooqjordan.com,https://sooqjordan.com',
         },
       });

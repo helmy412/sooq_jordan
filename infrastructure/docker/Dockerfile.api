@@ -35,4 +35,4 @@ COPY --from=builder --chown=nestjs:nodejs /app/database/prisma ./prisma
 
 USER nestjs
 EXPOSE 4000
-CMD ["sh", "-c", "if [ \"$RUN_DATABASE_MIGRATIONS\" = 1 ]; then node database/node_modules/prisma/build/index.js migrate deploy --schema prisma/schema.prisma || exit $?; fi; exec node apps/api/dist/main.js"]
+CMD ["sh", "-c", "if [ -n \"$MIGRATION_DATABASE_URL\" ]; then DATABASE_URL=\"$MIGRATION_DATABASE_URL\" node database/node_modules/prisma/build/index.js migrate deploy --schema prisma/schema.prisma || exit $?; fi; exec node apps/api/dist/main.js"]
