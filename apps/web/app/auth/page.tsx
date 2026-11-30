@@ -6,7 +6,8 @@ import { ar as arabicPhoneTranslations } from 'intl-tel-input/locale';
 import 'intl-tel-input/styles';
 import styles from './phone-input.module.css';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api/v1';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL
+  ?? (process.env.NODE_ENV === 'production' ? '/api/v1' : 'http://localhost:4000/api/v1');
 
 const PHONE_COUNTRIES = [
   'jo', 'ps', 'il', 'sa', 'dz', 'sd', 'so', 'iq', 'kw', 'ma',
@@ -52,11 +53,11 @@ export default function AuthPage() {
       localStorage.setItem('sooqjordan_user_id', data.user.id);
       setStatusMessage(
         mode === 'LOGIN'
-          ? `✅ تم تسجيل الدخول بنجاح بالرقم ${phone}. يمكنك الآن إضافة إعلان ورفع الصور.`
-          : `✅ تم إنشاء حساب ${fullName} برقم ${phone}. يمكنك الآن إضافة إعلان ورفع الصور.`,
+          ? `✅ تم تسجيل الدخول بنجاح بالرقم ${phone}.`
+          : `✅ تم إنشاء حساب ${fullName} برقم ${phone}.`,
       );
     } catch {
-      setStatusMessage('⚠️ تعذر الاتصال بالخادم. تأكد من تشغيل API على المنفذ 4000.');
+      setStatusMessage('⚠️ تعذّر الاتصال بخدمة الحسابات. حاول مرة أخرى بعد قليل.');
     } finally {
       setBusy(false);
     }
