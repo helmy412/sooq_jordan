@@ -13,6 +13,8 @@ COPY database ./database
 COPY apps/api ./apps/api
 COPY apps/web/package.json ./apps/web/package.json
 
+LABEL org.opencontainers.image.title="Sooq Jordan Marketplace API"
+
 RUN pnpm --filter @sooqjordan/api... --filter @sooqjordan/database... install --frozen-lockfile
 RUN pnpm --filter @sooqjordan/database db:generate
 ARG API_ENTRYPOINT=main

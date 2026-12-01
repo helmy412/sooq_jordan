@@ -44,7 +44,7 @@ export class SooqJordanApi extends DurableObject {
       }
 
       container.start({
-        image: container.images.base,
+        image: container.images.marketplace,
         instance: 'basic',
         enableInternet: true,
         env: {
@@ -103,8 +103,8 @@ export default {
 
     try {
       const instanceName = env.S3_BUCKET
-        ? 'production-marketplace-ad-deletion-media'
-        : 'production-marketplace-ad-deletion';
+        ? 'production-marketplace-listing-management-media'
+        : 'production-marketplace-listing-management';
       return await env.API.getByName(instanceName).fetch(request);
     } catch {
       return Response.json({ message: 'الخدمة غير متاحة مؤقتًا' }, {
