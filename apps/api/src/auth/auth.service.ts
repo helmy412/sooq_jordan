@@ -106,7 +106,7 @@ export class AuthService {
       where: { phone: dto.phone },
     });
     if (existingPhone) {
-      throw new ConflictException('رقم الهاتف الأردني مسجل مسبقاً في سوق الأردن');
+      throw new ConflictException('رقم الهاتف مسجل مسبقاً في سوق الأردن');
     }
 
     if (email) {
