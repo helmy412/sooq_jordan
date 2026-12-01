@@ -58,11 +58,6 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/admin" className="hover:text-white transition-colors">
-                  لوحة تحكم الإدارة (Admin)
-                </Link>
-              </li>
-              <li>
                 <span className="text-brand-100/80">توثيق الـ API: /api/docs</span>
               </li>
             </ul>

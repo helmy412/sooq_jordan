@@ -46,7 +46,10 @@ export interface CategoryItem {
   sortOrder: number;
 }
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api/v1';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL
+  ?? (process.env.NODE_ENV === 'production'
+    ? (typeof window === 'undefined' ? 'https://www.sooqjordan.com/api/v1' : '/api/v1')
+    : 'http://localhost:4000/api/v1');
 
 // Jordanian Reference Data aligned 1:1 with PostgreSQL Prisma Seed
 export const INITIAL_JORDAN_GOVERNORATES: GovernorateWithLocations[] = [

@@ -8,7 +8,20 @@ import {
   INITIAL_VEHICLE_BRANDS,
 } from '@/services/api';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api/v1';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL
+  ?? (process.env.NODE_ENV === 'production' ? '/api/v1' : 'http://localhost:4000/api/v1');
+
+async function readPublishResponse(response: Response, fallback: string) {
+  const data = await response.json().catch(() => null);
+  if (response.status === 401) {
+    throw new Error('انتهت جلسة الدخول. سجّل الدخول مجددًا ثم حاول نشر الإعلان.');
+  }
+  if (!response.ok || !data) {
+    const message = data?.message;
+    throw new Error((Array.isArray(message) ? message.join('، ') : message) || fallback);
+  }
+  return data;
+}
 
 const FUEL_ENUM: Record<string, string> = {
   هايبرد: 'HYBRID',
@@ -111,7 +124,10 @@ export default function NewVehicleAdPage() {
         setImageError(`الصورة ${file.name} أكبر من 5 ميجابايت`);
         continue;
       }
-      // No image-count limit — add as many as you like.
+      if (images.length + next.length >= 10) {
+        setImageError('يمكن إضافة 10 صور كحد أقصى.');
+        break;
+      }
       next.push({ file, previewUrl: URL.createObjectURL(file) });
     }
     if (next.length) setImages((prev) => [...prev, ...next]);
@@ -138,6 +154,12 @@ export default function NewVehicleAdPage() {
       setSubmittedMessage('⚠️ يرجى إضافة صورة واحدة على الأقل للإعلان.');
       return;
     }
+    if (process.env.NODE_ENV === 'production'
+      && [selectedGovernorate, selectedLocation, selectedBrand, selectedModel]
+        .some((option) => !option || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(option.id))) {
+      setSubmittedMessage('⚠️ بيانات المحافظات والسيارات غير متاحة حاليًا. حدّث الصفحة وحاول مرة أخرى.');
+      return;
+    }
     setSubmitting(true);
     setSubmittedMessage('');
     try {
@@ -149,13 +171,7 @@ export default function NewVehicleAdPage() {
         headers: { Authorization: `Bearer ${token}` },
         body: form,
       });
-      const uploadData = await uploadRes.json();
-      if (!uploadRes.ok) {
-        setSubmittedMessage(
-          `⚠️ فشل رفع الصور: ${Array.isArray(uploadData.message) ? uploadData.message.join('، ') : uploadData.message}`,
-        );
-        return;
-      }
+      const uploadData = await readPublishResponse(uploadRes, 'خدمة رفع الصور غير متاحة مؤقتًا.');
 
       const adRes = await fetch(`${API_BASE_URL}/ads/vehicle`, {
         method: 'POST',
@@ -183,18 +199,17 @@ export default function NewVehicleAdPage() {
           images: uploadData.uploaded,
         }),
       });
-      const adData = await adRes.json();
-      if (!adRes.ok) {
-        setSubmittedMessage(
-          `⚠️ فشل حفظ الإعلان: ${Array.isArray(adData.message) ? adData.message.join('، ') : adData.message}`,
-        );
-        return;
-      }
+      const adData = await readPublishResponse(adRes, 'خدمة نشر الإعلانات غير متاحة مؤقتًا.');
       setSubmittedMessage(
-        `✅ تم نشر الإعلان ${adData.referenceNumber} في سوق الأردن برقم ${adData.referenceNumber} و${uploadData.count} صورة محفوظة في التخزين الخارجي (S3) بسعر ${Number(priceJod).toLocaleString('ar-JO')} د.أ.`,
+        adData.referenceNumber.startsWith('PREVIEW-')
+          ? `✅ نجح النشر التجريبي برقم ${adData.referenceNumber} مع ${uploadData.count} صورة.`
+          : `✅ تم نشر الإعلان برقم ${adData.referenceNumber} مع ${uploadData.count} صورة.`,
       );
-    } catch {
-      setSubmittedMessage('⚠️ تعذر الاتصال بالخادم. تأكد من تشغيل API والدخول أولاً.');
+    } catch (error) {
+      const message = error instanceof Error && !(error instanceof TypeError)
+        ? error.message
+        : 'تعذّر الاتصال بخدمة النشر. حاول مرة أخرى بعد قليل.';
+      setSubmittedMessage(`⚠️ ${message}`);
     } finally {
       setSubmitting(false);
     }
@@ -344,14 +359,14 @@ export default function NewVehicleAdPage() {
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-extrabold text-content mb-1.5">رقم الموبايل الأردني (+962) *</label>
+              <label className="block text-xs font-extrabold text-content mb-1.5">رقم الموبايل يبدأ بـمفتاح المنطقة 00</label>
               <input
                 type="text"
                 dir="ltr"
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="( تعبئة رقم الموبايل - مثال: +962791234567 )"
+                placeholder="( تعبئة رقم الموبايل - مثال: 00962791234567 )"
                 className="w-full rounded-xl border border-line bg-page px-3.5 py-2.5 text-sm font-semibold text-left focus:outline-none focus:border-brand-500"
               />
             </div>
@@ -362,7 +377,7 @@ export default function NewVehicleAdPage() {
             <div className="flex items-center justify-between">
               <div>
                 <label className="block text-xs font-extrabold text-content">صور الإعلان *</label>
-                <p className="text-[11px] text-muted">عدد الصور غير محدود · JPG, PNG, WEBP, AVIF · بحد أقصى 5 ميجابايت للصورة · تُحفظ في S3 خارج قاعدة البيانات</p>
+                <p className="text-[11px] text-muted">حتى 10 صور بصيغة JPG أو PNG أو WEBP أو AVIF، وبحد أقصى 5 ميجابايت للصورة.</p>
               </div>
               <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-brand-50 text-brand-700">{images.length} صورة</span>
             </div>
@@ -430,7 +445,6 @@ export default function NewVehicleAdPage() {
         <aside className="card-surface card-premium p-6 bg-surface space-y-4 sticky top-24">
           <div className="flex items-center justify-between">
             <span className="text-xs font-extrabold text-muted">معاينة الإعلان المباشرة</span>
-            <span className="px-2.5 py-1 rounded-md text-xs font-extrabold bg-premium-soft text-premium-dark border border-premium">★ نموذج أردني</span>
           </div>
 
           {images[0] ? (

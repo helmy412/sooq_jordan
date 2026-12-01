@@ -8,6 +8,12 @@ const ACCOUNT_PATHS = new Set([
   '/api/v1/auth/register/check-code',
   '/api/v1/auth/login',
   '/api/v1/auth/refresh',
+  '/api/v1/uploads/images',
+  '/api/v1/ads/vehicle',
+  '/api/v1/ads/latest',
+  '/api/v1/ads/search',
+  '/api/v1/locations/governorates',
+  '/api/v1/vehicles/brands',
 ]);
 const IDLE_TIMEOUT_MS = 120_000;
 
@@ -52,6 +58,12 @@ export class SooqJordanApi extends DurableObject {
           REGISTRATION_EMAIL_FROM: this.env.REGISTRATION_EMAIL_FROM ?? '',
           REGISTRATION_EMAIL_TEST_RECIPIENT: this.env.REGISTRATION_EMAIL_TEST_RECIPIENT ?? '',
           RESEND_API_KEY: this.env.RESEND_API_KEY ?? '',
+          S3_ENDPOINT: this.env.S3_ENDPOINT ?? '',
+          S3_REGION: this.env.S3_REGION ?? '',
+          S3_BUCKET: this.env.S3_BUCKET ?? '',
+          S3_ACCESS_KEY_ID: this.env.S3_ACCESS_KEY_ID ?? '',
+          S3_SECRET_ACCESS_KEY: this.env.S3_SECRET_ACCESS_KEY ?? '',
+          S3_PUBLIC_URL: this.env.S3_PUBLIC_URL ?? '',
           CORS_ORIGINS: 'https://www.sooqjordan.com,https://sooqjordan.com',
         },
       });
@@ -84,14 +96,15 @@ export class SooqJordanApi extends DurableObject {
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
-    if (pathname !== HEALTH_PATH && !ACCOUNT_PATHS.has(pathname)) {
+    const adDetails = /^\/api\/v1\/ads\/[\da-f-]{36}$/i.test(pathname);
+    if (pathname !== HEALTH_PATH && !ACCOUNT_PATHS.has(pathname) && !adDetails) {
       return new Response('Not found', { status: 404 });
     }
 
     try {
       return await env.API.getByName('production').fetch(request);
     } catch {
-      return Response.json({ message: 'خدمة الحسابات غير متاحة مؤقتًا' }, {
+      return Response.json({ message: 'الخدمة غير متاحة مؤقتًا' }, {
         status: 503,
         headers: { 'Cache-Control': 'no-store' },
       });

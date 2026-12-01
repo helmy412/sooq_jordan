@@ -13,6 +13,7 @@ import {
   MinLength,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 
 export class CreateVehicleAdDto {
   @ApiProperty({ example: 'كيا نيرو 2022 هايبرد فحص كامل جمرك جديد' })
@@ -77,10 +78,11 @@ export class CreateVehicleAdDto {
   @IsEnum(['CUSTOMS_PAID', 'CUSTOMS_UNPAID', 'TRANSIT', 'OTHER'])
   customsStatus: 'CUSTOMS_PAID' | 'CUSTOMS_UNPAID' | 'TRANSIT' | 'OTHER';
 
-  @ApiProperty({ example: '+962791234567' })
+  @ApiProperty({ example: '00962791234567' })
+  @Transform(({ value }) => typeof value === 'string' ? value.trim().replace(/^00/, '+') : value)
   @IsNotEmpty()
-  @Matches(/^\+9627[789]\d{7}$/, {
-    message: 'رقم الهاتف يجب أن يكون رقم موبايل أردني صحيح بصيغة +9627XXXXXXXX',
+  @Matches(/^\+[1-9]\d{6,14}$/, {
+    message: 'أدخل رقم الموبايل مع مفتاح الدولة، مثل 00962791234567',
   })
   contactPhone: string;
 

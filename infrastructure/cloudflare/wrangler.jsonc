@@ -5,7 +5,15 @@
   "keep_vars": true,
   "routes": [
     { "pattern": "www.sooqjordan.com/api/v1/auth/*", "zone_name": "sooqjordan.com" },
-    { "pattern": "sooqjordan.com/api/v1/auth/*", "zone_name": "sooqjordan.com" }
+    { "pattern": "sooqjordan.com/api/v1/auth/*", "zone_name": "sooqjordan.com" },
+    { "pattern": "www.sooqjordan.com/api/v1/uploads/*", "zone_name": "sooqjordan.com" },
+    { "pattern": "sooqjordan.com/api/v1/uploads/*", "zone_name": "sooqjordan.com" },
+    { "pattern": "www.sooqjordan.com/api/v1/ads/*", "zone_name": "sooqjordan.com" },
+    { "pattern": "sooqjordan.com/api/v1/ads/*", "zone_name": "sooqjordan.com" },
+    { "pattern": "www.sooqjordan.com/api/v1/locations/*", "zone_name": "sooqjordan.com" },
+    { "pattern": "sooqjordan.com/api/v1/locations/*", "zone_name": "sooqjordan.com" },
+    { "pattern": "www.sooqjordan.com/api/v1/vehicles/*", "zone_name": "sooqjordan.com" },
+    { "pattern": "sooqjordan.com/api/v1/vehicles/*", "zone_name": "sooqjordan.com" }
   ],
   "containers": [
     {

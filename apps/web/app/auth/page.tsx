@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { saveAccountSession } from '../../services/account-session';
 import IntlTelInput from '@intl-tel-input/react/with-utils';
 import { ar as arabicPhoneTranslations } from 'intl-tel-input/locale';
 import 'intl-tel-input/styles';
@@ -18,6 +20,7 @@ const PHONE_COUNTRIES = [
 ] as const;
 
 export default function AuthPage() {
+  const router = useRouter();
   const [mode, setMode] = useState<'LOGIN' | 'REGISTER'>('LOGIN');
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
@@ -98,14 +101,8 @@ export default function AuthPage() {
         setStatusMessage(`⚠️ ${Array.isArray(data.message) ? data.message.join('، ') : data.message}`);
         return;
       }
-      localStorage.setItem('sooqjordan_access_token', data.accessToken);
-      localStorage.setItem('sooqjordan_refresh_token', data.refreshToken);
-      localStorage.setItem('sooqjordan_user_id', data.user.id);
-      setStatusMessage(
-        mode === 'LOGIN'
-          ? `✅ تم تسجيل الدخول بنجاح بالرقم ${phone}.`
-          : `✅ تم إنشاء حساب ${fullName} برقم ${phone}.`,
-      );
+      saveAccountSession(data);
+      router.replace('/');
     } catch {
       setStatusMessage('⚠️ تعذّر الاتصال بخدمة الحسابات. حاول مرة أخرى بعد قليل.');
     } finally {
