@@ -2,6 +2,7 @@
   "name": "sooq-jordan-api",
   "main": "api-worker.mjs",
   "compatibility_date": "2026-11-30",
+  "keep_vars": true,
   "routes": [
     { "pattern": "www.sooqjordan.com/api/v1/auth/*", "zone_name": "sooqjordan.com" },
     { "pattern": "sooqjordan.com/api/v1/auth/*", "zone_name": "sooqjordan.com" }
