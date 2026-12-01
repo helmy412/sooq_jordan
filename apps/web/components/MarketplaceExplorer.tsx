@@ -48,6 +48,16 @@ interface MarketplaceExplorerProps {
   categories: CategoryItem[];
 }
 
+const emptySearch = {
+  query: '',
+  governorate: 'ALL',
+  location: 'ALL',
+  brand: 'ALL',
+  model: 'ALL',
+  fuel: 'ALL',
+  maxPrice: '',
+};
+
 function ListingUrlFilters({ apply }: { apply: (category: string, governorate: string) => void }) {
   const query = useSearchParams();
   const category = query.get('category') ?? 'ALL';
@@ -69,6 +79,7 @@ export function MarketplaceExplorer({
   const [selectedModelSlug, setSelectedModelSlug] = useState<string>('ALL');
   const [selectedFuelAr, setSelectedFuelAr] = useState<string>('ALL');
   const [maxPriceJod, setMaxPriceJod] = useState<string>('');
+  const [appliedSearch, setAppliedSearch] = useState(emptySearch);
 
   // Public listings come only from the real ads API.
   const [apiAds, setApiAds] = useState<JordanianAdCardItem[]>([]);
@@ -78,8 +89,10 @@ export function MarketplaceExplorer({
 
   const applyUrlFilters = useCallback((category: string, governorate: string) => {
     setSelectedCategory(categories.some(item => item.slug === category) ? category : 'ALL');
-    setSelectedGovernorateSlug(initialGovernorates.some(item => item.slug === governorate) ? governorate : 'ALL');
+    const selectedGovernorate = initialGovernorates.some(item => item.slug === governorate) ? governorate : 'ALL';
+    setSelectedGovernorateSlug(selectedGovernorate);
     setSelectedLocationName('ALL');
+    setAppliedSearch(current => ({ ...current, governorate: selectedGovernorate, location: 'ALL' }));
   }, [categories, initialGovernorates]);
 
   useEffect(() => {
@@ -119,46 +132,42 @@ export function MarketplaceExplorer({
     return brand ? brand.models : [];
   }, [brands, selectedBrandSlug]);
 
-  // Instant Client-Side + DB Criteria Filtering
   const filteredAds = useMemo(() => {
+    const { query, governorate, location, brand, model, fuel, maxPrice } = appliedSearch;
+    const keyword = query.trim().toLowerCase();
     return allAds.filter((ad) => {
       if (selectedCategory !== 'ALL' && ad.categorySlug !== selectedCategory) return false;
-      if (selectedGovernorateSlug !== 'ALL' && ad.governorateSlug !== selectedGovernorateSlug)
-        return false;
-      if (selectedLocationName !== 'ALL' && ad.locationNameAr !== selectedLocationName)
-        return false;
-      if (selectedBrandSlug !== 'ALL' && ad.vehicle?.brandSlug !== selectedBrandSlug)
-        return false;
-      if (selectedModelSlug !== 'ALL' && ad.vehicle?.modelSlug !== selectedModelSlug)
-        return false;
-      if (selectedFuelAr !== 'ALL' && ad.vehicle?.fuelTypeAr !== selectedFuelAr) return false;
-      if (maxPriceJod && ad.priceJod > Number(maxPriceJod)) return false;
-      if (
-        searchQuery.trim() &&
-        !ad.title.toLowerCase().includes(searchQuery.trim().toLowerCase()) &&
-        !ad.locationNameAr.includes(searchQuery.trim())
-      ) {
-        return false;
-      }
-      return true;
+      if (governorate !== 'ALL' && ad.governorateSlug !== governorate) return false;
+      if (location !== 'ALL' && ad.locationNameAr !== location) return false;
+      if (brand !== 'ALL' && ad.vehicle?.brandSlug !== brand) return false;
+      if (model !== 'ALL' && ad.vehicle?.modelSlug !== model) return false;
+      if (fuel !== 'ALL' && ad.vehicle?.fuelTypeAr !== fuel) return false;
+      if (maxPrice && ad.priceJod > Number(maxPrice)) return false;
+      return !keyword || ad.title.toLowerCase().includes(keyword) || ad.locationNameAr.toLowerCase().includes(keyword);
     });
-  }, [
-    searchQuery,
-    selectedCategory,
-    selectedGovernorateSlug,
-    selectedLocationName,
-    selectedBrandSlug,
-    selectedModelSlug,
-    selectedFuelAr,
-    maxPriceJod,
-    allAds,
-  ]);
+  }, [appliedSearch, selectedCategory, allAds]);
 
   return (
     <div className="space-y-10">
       <Suspense fallback={null}><ListingUrlFilters apply={applyUrlFilters} /></Suspense>
       {/* Advanced Search & Jordanian Filter Bar */}
-      <section className="card-surface p-6 bg-surface border border-line">
+      <form
+        aria-label="البحث في الإعلانات"
+        className="card-surface p-6 bg-surface border border-line"
+        onSubmit={event => {
+          event.preventDefault();
+          setAppliedSearch({
+            query: searchQuery,
+            governorate: selectedGovernorateSlug,
+            location: selectedLocationName,
+            brand: selectedBrandSlug,
+            model: selectedModelSlug,
+            fuel: selectedFuelAr,
+            maxPrice: maxPriceJod,
+          });
+          document.getElementById('vehicles')?.scrollIntoView({ block: 'start' });
+        }}
+      >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-4">
           <div>
             <h2 className="text-lg font-extrabold text-brand-700">
@@ -179,6 +188,7 @@ export function MarketplaceExplorer({
               setSelectedModelSlug('ALL');
               setSelectedFuelAr('ALL');
               setMaxPriceJod('');
+              setAppliedSearch(emptySearch);
             }}
             className="text-xs font-semibold text-brand-500 hover:text-brand-700 self-start md:self-auto"
           >
@@ -323,7 +333,12 @@ export function MarketplaceExplorer({
             />
           </div>
         </div>
-      </section>
+        <div className="mt-5">
+          <button type="submit" className="w-full rounded-xl bg-brand-700 px-8 py-2.5 text-sm font-extrabold text-white hover:bg-brand-800 sm:w-auto">
+            بحث
+          </button>
+        </div>
+      </form>
 
       {/* 12 Official Categories Strip */}
       <section id="categories" className="space-y-4">
