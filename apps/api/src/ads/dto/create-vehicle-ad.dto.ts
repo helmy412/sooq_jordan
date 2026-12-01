@@ -10,7 +10,6 @@ import {
   Matches,
   Max,
   Min,
-  MinLength,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
@@ -18,12 +17,14 @@ import { Transform } from 'class-transformer';
 export class CreateVehicleAdDto {
   @ApiProperty({ example: 'كيا نيرو 2022 هايبرد فحص كامل جمرك جديد' })
   @IsString()
-  @MinLength(5)
+  @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
+  @IsNotEmpty()
   title: string;
 
   @ApiProperty({ example: 'سيارة كيا نيرو موديل 2022 بحالة الوكالة، فحص 7 جيد...' })
   @IsString()
-  @MinLength(15)
+  @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
+  @IsNotEmpty()
   description: string;
 
   @ApiProperty({ description: 'Price strictly in Jordanian Dinars (JOD)', example: 15000 })

@@ -147,6 +147,10 @@ export default function NewVehicleAdPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (submitting) return;
+    if (!title.trim() || !description.trim()) {
+      setSubmittedMessage('⚠️ اكتب عنوان الإعلان ووصفه.');
+      return;
+    }
     const session = getAccountSession();
     if (!session.accessToken) {
       setSubmittedMessage('⚠️ يرجى تسجيل الدخول أولاً من صفحة /auth قبل نشر الإعلان ورفع الصور.');
@@ -305,7 +309,6 @@ export default function NewVehicleAdPage() {
               <input
                 type="text"
                 required
-                minLength={5}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="( تعبئة عنوان الإعلان )"
@@ -317,7 +320,6 @@ export default function NewVehicleAdPage() {
               <label className="block text-xs font-extrabold text-content mb-1.5">الوصف التفصيلي *</label>
               <textarea
                 required
-                minLength={15}
                 rows={3}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
