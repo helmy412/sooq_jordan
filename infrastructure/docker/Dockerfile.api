@@ -28,6 +28,8 @@ ENV NODE_ENV=production
 ENV TZ=Asia/Amman
 ARG API_ENTRYPOINT=main
 ENV API_ENTRYPOINT=${API_ENTRYPOINT}
+ARG API_IMAGE_REVISION=default
+LABEL org.opencontainers.image.revision="${API_IMAGE_REVISION}"
 
 RUN apk add --no-cache openssl \
   && addgroup --system --gid 1001 nodejs \

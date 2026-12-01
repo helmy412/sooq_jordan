@@ -22,10 +22,10 @@
       "class_name": "SooqJordanApi",
       "scheduling_policy": "durable_object",
       "images": {
-        "sellerCountry": {
+        "advertiserProfile": {
           "dockerfile": "../docker/Dockerfile.api",
           "build_context": "../..",
-          "build_vars": { "API_ENTRYPOINT": "accounts-main" }
+          "build_vars": { "API_ENTRYPOINT": "accounts-main", "API_IMAGE_REVISION": "1253081" }
         }
       }
     }
