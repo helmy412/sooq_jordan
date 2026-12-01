@@ -5,6 +5,7 @@ const HEALTH_PATH = '/api/v1/health';
 const ACCOUNT_PATHS = new Set([
   '/api/v1/auth/register',
   '/api/v1/auth/register/send-code',
+  '/api/v1/auth/register/check-code',
   '/api/v1/auth/login',
   '/api/v1/auth/refresh',
 ]);

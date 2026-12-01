@@ -1,7 +1,7 @@
 import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
-import { LoginUserDto, RefreshTokenDto, RegisterUserDto, SendRegistrationCodeDto } from './dto/auth.dto';
+import { CheckRegistrationCodeDto, LoginUserDto, RefreshTokenDto, RegisterUserDto, SendRegistrationCodeDto } from './dto/auth.dto';
 import { Throttle } from '@nestjs/throttler';
 import { Public } from '../common/decorators/public.decorator';
 
@@ -16,6 +16,14 @@ export class AuthController {
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   sendCode(@Body() dto: SendRegistrationCodeDto) {
     return this.authService.sendRegistrationCode(dto.email);
+  }
+
+  @Post('register/check-code')
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  async checkCode(@Body() dto: CheckRegistrationCodeDto) {
+    await this.authService.checkRegistrationCode(dto.email, dto.verificationCode);
+    return { success: true };
   }
 
   @Post('register')

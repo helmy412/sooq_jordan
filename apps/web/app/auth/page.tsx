@@ -9,6 +9,8 @@ import styles from './phone-input.module.css';
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL
   ?? (process.env.NODE_ENV === 'production' ? '/api/v1' : 'http://localhost:4000/api/v1');
 const REQUIRE_EMAIL_CODE = process.env.NEXT_PUBLIC_REQUIRE_REGISTRATION_EMAIL_CODE === 'true';
+const EMAIL_CODE_PREVIEW = process.env.NODE_ENV === 'development'
+  && process.env.NEXT_PUBLIC_EMAIL_CODE_PREVIEW === 'true';
 
 const PHONE_COUNTRIES = [
   'jo', 'ps', 'il', 'sa', 'dz', 'sd', 'so', 'iq', 'kw', 'ma',
@@ -23,11 +25,12 @@ export default function AuthPage() {
   const [email, setEmail] = useState('');
   const [codeEmail, setCodeEmail] = useState('');
   const [verificationCode, setVerificationCode] = useState('');
+  const [codeConfirmed, setCodeConfirmed] = useState(false);
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
 
-  async function sendEmailCode() {
+  async function requestEmailCode(action: 'send-code' | 'check-code') {
     const recipient = email.trim().toLowerCase();
     if (!recipient) {
       setStatusMessage('⚠️ أدخل بريدك الإلكتروني أولًا.');
@@ -36,21 +39,29 @@ export default function AuthPage() {
     setBusy(true);
     setStatusMessage('');
     try {
-      const response = await fetch(`${API_BASE_URL}/auth/register/send-code`, {
+      const response = await fetch(`${API_BASE_URL}/auth/register/${action}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: recipient }),
+        body: JSON.stringify(action === 'check-code' ? { email: recipient, verificationCode } : { email: recipient }),
       });
       const result = await response.json();
       if (!response.ok) {
         setStatusMessage(`⚠️ ${Array.isArray(result.message) ? result.message.join('، ') : result.message}`);
         return;
       }
-      setCodeEmail(recipient);
-      setVerificationCode('');
-      setStatusMessage('✅ أُرسل الرمز إلى بريدك الإلكتروني. الرمز صالح لمدة 10 دقائق.');
+      if (action === 'check-code') {
+        setCodeConfirmed(true);
+        setStatusMessage('✅ تم التأكد من البريد الإلكتروني.');
+      } else {
+        setCodeEmail(recipient);
+        setVerificationCode('');
+        setCodeConfirmed(false);
+        setStatusMessage(EMAIL_CODE_PREVIEW
+          ? 'استخدم الرمز التجريبي 123456. المعاينة لا ترسل رسالة بريد.'
+          : '✅ أُرسل الرمز إلى بريدك الإلكتروني. الرمز صالح لمدة 10 دقائق.');
+      }
     } catch {
-      setStatusMessage('⚠️ تعذّر إرسال الرمز. حاول مرة أخرى بعد قليل.');
+      setStatusMessage('⚠️ تعذّر الاتصال بخدمة التحقق. حاول مرة أخرى بعد قليل.');
     } finally {
       setBusy(false);
     }
@@ -64,8 +75,8 @@ export default function AuthPage() {
     }
     const recipient = email.trim().toLowerCase();
     if (mode === 'REGISTER' && REQUIRE_EMAIL_CODE
-      && (!recipient || recipient !== codeEmail || !/^\d{6}$/.test(verificationCode))) {
-      setStatusMessage('⚠️ اطلب رمز التحقق لبريدك الإلكتروني وأدخل الرمز المكوّن من 6 أرقام.');
+      && (!recipient || recipient !== codeEmail || !codeConfirmed)) {
+      setStatusMessage('⚠️ أدخل الرمز المكوّن من 6 أرقام واضغط التأكد قبل إنشاء الحساب.');
       return;
     }
     setBusy(true);
@@ -153,8 +164,9 @@ export default function AuthPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {mode === 'REGISTER' && (
             <div>
-              <label className="block text-xs font-extrabold text-content mb-1">الاسم الكامل *</label>
+              <label htmlFor="auth-name" className="block text-xs font-extrabold text-content mb-1">الاسم</label>
               <input
+                id="auth-name"
                 type="text"
                 required
                 value={fullName}
@@ -203,22 +215,37 @@ export default function AuthPage() {
                 disabled={busy}
                 dir="ltr"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setCodeConfirmed(false);
+                  setStatusMessage('');
+                }}
                 placeholder="( تعبئة البريد الإلكتروني )"
                 className="w-full rounded-xl border border-line bg-page px-3.5 py-2.5 text-sm font-semibold text-left focus:outline-none focus:border-brand-500"
               />
               {REQUIRE_EMAIL_CODE && (
                 <div className="mt-2 space-y-2">
                   <button type="button" disabled={busy || !email}
-                    onClick={sendEmailCode}
+                    onClick={() => requestEmailCode('send-code')}
                     className="rounded-lg border border-brand-500 px-3 py-2 text-xs font-bold text-brand-700 disabled:opacity-50">
                     {codeEmail === email.trim().toLowerCase() ? 'إعادة إرسال الرمز' : 'إرسال رمز التحقق'}
                   </button>
                   <label htmlFor="auth-email-code" className="block text-xs font-extrabold text-content">رمز البريد الإلكتروني *</label>
-                  <input id="auth-email-code" type="text" inputMode="numeric" autoComplete="one-time-code"
-                    dir="ltr" maxLength={6} required value={verificationCode}
-                    onChange={(event) => setVerificationCode(event.target.value.replace(/[^0-9]/g, ''))}
-                    className="w-full rounded-xl border border-line bg-page px-3.5 py-2.5 text-sm" />
+                  <div className="flex gap-2">
+                    <input id="auth-email-code" type="text" inputMode="numeric" autoComplete="one-time-code"
+                      dir="ltr" maxLength={6} required disabled={busy} value={verificationCode}
+                      onChange={(event) => {
+                        setVerificationCode(event.target.value.replace(/[^0-9]/g, ''));
+                        setCodeConfirmed(false);
+                        setStatusMessage('');
+                      }}
+                      className="min-w-0 flex-1 rounded-xl border border-line bg-page px-3.5 py-2.5 text-sm" />
+                    <button type="button" disabled={busy || codeConfirmed || codeEmail !== email.trim().toLowerCase() || !/^\d{6}$/.test(verificationCode)}
+                      onClick={() => requestEmailCode('check-code')}
+                      className="rounded-lg border border-brand-500 px-3 py-2 text-xs font-bold text-brand-700 disabled:opacity-50">
+                      التأكد
+                    </button>
+                  </div>
                 </div>
               )}
             </div>

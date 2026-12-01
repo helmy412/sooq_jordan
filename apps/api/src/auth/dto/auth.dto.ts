@@ -63,6 +63,11 @@ export class SendRegistrationCodeDto {
   email: string;
 }
 
+export class CheckRegistrationCodeDto extends SendRegistrationCodeDto {
+  @Matches(/^\d{6}$/)
+  verificationCode: string;
+}
+
 export class LoginUserDto {
   @ApiProperty({
     example: '+962791234567',

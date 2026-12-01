@@ -74,6 +74,26 @@ export class AuthService {
     return { success: true };
   }
 
+  async checkRegistrationCode(rawEmail: string, code: string) {
+    const email = rawEmail.trim().toLowerCase();
+    const testRecipient = process.env.REGISTRATION_EMAIL_TEST_RECIPIENT?.trim().toLowerCase();
+    if (process.env.REQUIRE_REGISTRATION_EMAIL_CODE !== 'true' && email !== testRecipient) {
+      throw new ServiceUnavailableException('خدمة التحقق بالبريد غير متاحة مؤقتًا');
+    }
+    const digest = this.emailCodeDigest(email, code);
+    const attempt = await this.prisma.registrationEmailCode.updateMany({
+      where: { email, digest: { not: digest }, expiresAt: { gt: new Date() }, attempts: { lt: 5 } },
+      data: { attempts: { increment: 1 } },
+    });
+    if (attempt.count) throw new BadRequestException('رمز التحقق غير صحيح');
+    const challenge = await this.prisma.registrationEmailCode.findFirst({
+      where: { email, digest, expiresAt: { gt: new Date() }, attempts: { lt: 5 } },
+      select: { email: true },
+    });
+    if (!challenge) throw new BadRequestException('رمز التحقق غير صالح أو انتهت صلاحيته. اطلب رمزًا جديدًا.');
+    return digest;
+  }
+
   async register(dto: RegisterUserDto) {
     const requireCode = process.env.REQUIRE_REGISTRATION_EMAIL_CODE === 'true';
     const email = requireCode ? dto.email?.trim().toLowerCase() : dto.email;
@@ -81,19 +101,7 @@ export class AuthService {
     if (requireCode && (!email || !code)) {
       throw new BadRequestException('أدخل بريدك الإلكتروني ورمز التحقق');
     }
-    const digest = requireCode && email && code ? this.emailCodeDigest(email, code) : null;
-    if (email && digest) {
-      const attempt = await this.prisma.registrationEmailCode.updateMany({
-        where: { email, digest: { not: digest }, expiresAt: { gt: new Date() }, attempts: { lt: 5 } },
-        data: { attempts: { increment: 1 } },
-      });
-      if (attempt.count) throw new BadRequestException('رمز التحقق غير صحيح');
-      const challenge = await this.prisma.registrationEmailCode.findFirst({
-        where: { email, digest, expiresAt: { gt: new Date() }, attempts: { lt: 5 } },
-        select: { email: true },
-      });
-      if (!challenge) throw new BadRequestException('رمز التحقق غير صالح أو انتهت صلاحيته. اطلب رمزًا جديدًا.');
-    }
+    const digest = requireCode && email && code ? await this.checkRegistrationCode(email, code) : null;
     const existingPhone = await this.prisma.user.findUnique({
       where: { phone: dto.phone },
     });
