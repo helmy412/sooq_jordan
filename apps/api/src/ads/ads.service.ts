@@ -143,11 +143,19 @@ export class AdsService {
       },
     });
 
-    if (!ad) {
+    if (!ad || ad.status === 'DELETED') {
       throw new NotFoundException('الإعلان غير موجود أو تم حذفه');
     }
 
     return ad;
+  }
+
+  async deleteOwnedAd(id: string, userId: string) {
+    const result = await this.prisma.ad.updateMany({
+      where: { id, userId },
+      data: { status: 'DELETED' },
+    });
+    if (result.count === 0) throw new NotFoundException('الإعلان غير موجود في حسابك');
   }
 
   /** Persists a complete vehicle ad (with S3 image keys) in PostgreSQL. */

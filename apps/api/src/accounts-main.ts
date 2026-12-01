@@ -44,7 +44,7 @@ async function bootstrap() {
   app.use('/api/v1/ads/vehicle', markAdValidation);
   app.enableCors({
     origin: (process.env.CORS_ORIGINS ?? 'http://localhost:3000').split(','),
-    methods: ['GET', 'POST', 'OPTIONS'],
+    methods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
     credentials: true,
   });
   app.useGlobalPipes(new ValidationPipe({

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AdsService } from './ads.service';
 import { Public } from '../common/decorators/public.decorator';
@@ -53,5 +53,11 @@ export class AdsController {
   @ApiOperation({ summary: 'Get full advertisement details, images, seller and specifications' })
   async getAdById(@Param('id', new ParseUUIDPipe()) id: string) {
     return this.adsService.findAdById(id);
+  }
+
+  @Delete(':id')
+  @HttpCode(204)
+  async deleteAd(@Param('id', new ParseUUIDPipe()) id: string, @CurrentUser() user: { sub: string }) {
+    await this.adsService.deleteOwnedAd(id, user.sub);
   }
 }

@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
+import { getAccountSession, refreshAccountSession, subscribeToAccountSession } from '@/services/account-session';
 import {
   fetchAdByIdFromApi,
   resolveImageUrl,
@@ -67,6 +68,7 @@ const PURPOSE: Record<string, string> = {
 };
 
 export default function AdDetailPage() {
+  const router = useRouter();
   const params = useParams<{ id: string }>();
   const id = params?.id ?? '';
   const [ad, setAd] = useState<AdDetail | null>(null);
@@ -74,6 +76,43 @@ export default function AdDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [actionMessage, setActionMessage] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const viewerId = useSyncExternalStore(
+    subscribeToAccountSession,
+    () => getAccountSession().userId,
+    () => null,
+  );
+
+  async function deleteAd() {
+    const session = getAccountSession();
+    if (deleting || !session.accessToken || !session.userId || session.userId !== ad?.user?.id) return;
+    if (!window.confirm('هل تريد حذف هذا الإعلان من سوق الأردن؟')) return;
+
+    setDeleting(true);
+    setActionMessage('');
+    try {
+      const send = (token: string) => fetch(`${API_BASE_URL}/ads/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      let response = await send(session.accessToken);
+      if (response.status === 401) {
+        const renewed = await refreshAccountSession(API_BASE_URL, session);
+        if (renewed) response = await send(renewed);
+      }
+      if (response.status === 401) {
+        setActionMessage('⚠️ سجّل الدخول مجددًا لحذف الإعلان.');
+      } else if (response.status === 204) {
+        router.replace('/');
+      } else {
+        setActionMessage('⚠️ تعذّر حذف الإعلان. حاول مرة أخرى.');
+      }
+    } catch {
+      setActionMessage('⚠️ تعذّر حذف الإعلان. حاول مرة أخرى.');
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -339,6 +378,16 @@ export default function AdDetailPage() {
           {/* Actions */}
           <div className="card-surface bg-surface p-6 space-y-3">
             <h2 className="text-sm font-extrabold text-brand-700">إجراءات</h2>
+            {viewerId && viewerId === ad.user?.id && (
+              <button
+                type="button"
+                onClick={deleteAd}
+                disabled={deleting}
+                className="w-full rounded-xl border border-red-200 bg-red-50 py-2.5 text-xs font-extrabold text-red-700 hover:bg-red-100 disabled:opacity-60"
+              >
+                {deleting ? 'جارٍ حذف الإعلان…' : 'حذف الإعلان'}
+              </button>
+            )}
             <button
               type="button"
               onClick={() =>

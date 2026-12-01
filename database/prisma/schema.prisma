@@ -37,6 +37,7 @@ enum AdStatus {
   SOLD
   EXPIRED
   REJECTED
+  DELETED
 }
 
 enum AdType {
