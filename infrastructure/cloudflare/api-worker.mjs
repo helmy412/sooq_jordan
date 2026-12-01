@@ -102,7 +102,7 @@ export default {
     }
 
     try {
-      return await env.API.getByName('production').fetch(request);
+      return await env.API.getByName('production-marketplace').fetch(request);
     } catch {
       return Response.json({ message: 'الخدمة غير متاحة مؤقتًا' }, {
         status: 503,
