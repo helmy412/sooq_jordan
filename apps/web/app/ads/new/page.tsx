@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
+import { getAccountSession, refreshAccountSession } from '@/services/account-session';
 import {
   fetchGovernoratesFromApi,
   fetchVehicleBrandsFromApi,
@@ -145,8 +146,9 @@ export default function NewVehicleAdPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const token = localStorage.getItem('sooqjordan_access_token');
-    if (!token) {
+    if (submitting) return;
+    const session = getAccountSession();
+    if (!session.accessToken) {
       setSubmittedMessage('⚠️ يرجى تسجيل الدخول أولاً من صفحة /auth قبل نشر الإعلان ورفع الصور.');
       return;
     }
@@ -163,21 +165,35 @@ export default function NewVehicleAdPage() {
     setSubmitting(true);
     setSubmittedMessage('');
     try {
+      async function publishRequest(path: string, options: RequestInit) {
+        const current = getAccountSession();
+        if (!current.accessToken || current.userId !== session.userId) {
+          throw new Error('انتهت جلسة الدخول. سجّل الدخول مجددًا ثم حاول نشر الإعلان.');
+        }
+        const send = (token: string) => {
+          const headers = new Headers(options.headers);
+          headers.set('Authorization', `Bearer ${token}`);
+          return fetch(`${API_BASE_URL}${path}`, { ...options, headers });
+        };
+        const response = await send(current.accessToken);
+        if (response.status !== 401) return response;
+        const renewed = await refreshAccountSession(API_BASE_URL, current);
+        return renewed ? send(renewed) : response;
+      }
+
       const form = new FormData();
       images.forEach((img) => form.append('images', img.file));
 
-      const uploadRes = await fetch(`${API_BASE_URL}/uploads/images`, {
+      const uploadRes = await publishRequest('/uploads/images', {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
         body: form,
       });
       const uploadData = await readPublishResponse(uploadRes, 'خدمة رفع الصور غير متاحة مؤقتًا.');
 
-      const adRes = await fetch(`${API_BASE_URL}/ads/vehicle`, {
+      const adRes = await publishRequest('/ads/vehicle', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           title,
@@ -429,6 +445,11 @@ export default function NewVehicleAdPage() {
           {submittedMessage && (
             <div className="p-4 rounded-xl bg-brand-50 border border-brand-500 text-xs font-bold text-brand-700">
               {submittedMessage}
+              {submittedMessage.includes('تسجيل الدخول') || submittedMessage.includes('سجّل الدخول') ? (
+                <a href="/auth" target="_blank" rel="noopener noreferrer" className="ms-2 underline">
+                  تسجيل الدخول في تبويب جديد
+                </a>
+              ) : null}
             </div>
           )}
 
