@@ -102,7 +102,10 @@ export default {
     }
 
     try {
-      return await env.API.getByName('production-marketplace-reference-data').fetch(request);
+      const instanceName = env.S3_BUCKET
+        ? 'production-marketplace-media'
+        : 'production-marketplace-reference-data';
+      return await env.API.getByName(instanceName).fetch(request);
     } catch {
       return Response.json({ message: 'الخدمة غير متاحة مؤقتًا' }, {
         status: 503,
