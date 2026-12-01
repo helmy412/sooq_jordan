@@ -415,10 +415,10 @@ export default function AdDetailPage() {
               ⚑ الإبلاغ عن إعلان مخالف
             </button>
             <Link
-              href="/messages"
+              href={viewerId === ad.user?.id ? '/messages' : `/messages?ad=${encodeURIComponent(ad.id)}`}
               className="block w-full text-center py-2.5 rounded-xl text-xs font-extrabold bg-brand-700 text-white hover:bg-brand-800"
             >
-              ✉️ رسالة للمعلن
+              {viewerId === ad.user?.id ? 'رسائلي' : '✉️ رسالة للمعلن'}
             </Link>
             {actionMessage && (
               <p className="p-3 rounded-xl bg-brand-50 border border-brand-500 text-xs font-bold text-brand-700">

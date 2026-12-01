@@ -13,14 +13,16 @@
     { "pattern": "www.sooqjordan.com/api/v1/locations/*", "zone_name": "sooqjordan.com" },
     { "pattern": "sooqjordan.com/api/v1/locations/*", "zone_name": "sooqjordan.com" },
     { "pattern": "www.sooqjordan.com/api/v1/vehicles/*", "zone_name": "sooqjordan.com" },
-    { "pattern": "sooqjordan.com/api/v1/vehicles/*", "zone_name": "sooqjordan.com" }
+    { "pattern": "sooqjordan.com/api/v1/vehicles/*", "zone_name": "sooqjordan.com" },
+    { "pattern": "www.sooqjordan.com/api/v1/chat/*", "zone_name": "sooqjordan.com" },
+    { "pattern": "sooqjordan.com/api/v1/chat/*", "zone_name": "sooqjordan.com" }
   ],
   "containers": [
     {
       "class_name": "SooqJordanApi",
       "scheduling_policy": "durable_object",
       "images": {
-        "marketplace": {
+        "privateChat": {
           "dockerfile": "../docker/Dockerfile.api",
           "build_context": "../..",
           "build_vars": { "API_ENTRYPOINT": "accounts-main" }

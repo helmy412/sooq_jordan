@@ -8,6 +8,7 @@ import { GlobalExceptionFilter } from './common/filters/global-exception.filter'
 import { PrismaModule } from './common/prisma/prisma.module';
 import { HealthController } from './health/health.controller';
 import { AdsModule } from './ads/ads.module';
+import { ChatModule } from './chat/chat.module';
 import { LocationsModule } from './locations/locations.module';
 import { VehiclesModule } from './vehicles/vehicles.module';
 import { UploadsModule } from './uploads/uploads.module';
@@ -18,6 +19,7 @@ import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
     PrismaModule,
     AuthModule,
     AdsModule,
+    ChatModule,
     LocationsModule,
     VehiclesModule,
     UploadsModule,

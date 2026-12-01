@@ -15,6 +15,7 @@ export function NavbarAccount() {
 
   return (
     <div className="flex min-w-0 items-center gap-2">
+      <Link href="/messages" className="shrink-0 text-xs font-bold hover:text-premium">رسائلي</Link>
       <div className="min-w-0 text-xs">
         <span className="block whitespace-nowrap text-brand-100">تم الدخول</span>
         {name && <bdi className="block max-w-36 truncate text-sm font-bold" title={name}>{name}</bdi>}

@@ -1,158 +1,118 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import {
-  ConnectedSocket,
-  MessageBody,
-  SubscribeMessage,
-  WebSocketGateway,
-  WebSocketServer,
-} from '@nestjs/websockets';
-import { Server, Socket } from 'socket.io';
+import { BadRequestException, Body, Controller, Get, Header, Module, NotFoundException, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { Transform } from 'class-transformer';
 import { PrismaService } from '../common/prisma/prisma.service';
+import { CurrentUser } from '../common/decorators/current-user.decorator';
 
-@ApiTags('Chat (Real-Time Buyer/Seller Messaging)')
+class MessageContent {
+  @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(2000)
+  content: string;
+}
+
+const member = { select: { id: true, fullName: true } } as const;
+const summary = {
+  ad: { select: { id: true, title: true } },
+  buyer: member,
+  seller: member,
+} as const;
+const noCache = () => Header('Cache-Control', 'private, no-store');
+
 @Controller('chat')
 export class ChatController {
   constructor(private readonly prisma: PrismaService) {}
 
-  @Get('conversations/:userId')
-  @ApiOperation({ summary: 'List all buyer/seller conversations for a user' })
-  async getUserConversations(@Param('userId', new ParseUUIDPipe()) userId: string) {
-    return this.prisma.conversation.findMany({
-      where: {
-        OR: [{ buyerId: userId }, { sellerId: userId }],
-      },
+  @Get('conversations')
+  @noCache()
+  async inbox(@CurrentUser() user: { sub: string }, @Query('review') review?: string) {
+    const canReview = this.isOwner(user.sub);
+    if (review === '1' && !canReview) throw new NotFoundException();
+    const conversations = await this.prisma.conversation.findMany({
+      where: review === '1' ? {} : this.participant(user.sub),
       orderBy: { lastMessageAt: 'desc' },
-      include: {
-        ad: {
-          select: { id: true, title: true, priceJod: true, referenceNumber: true },
-        },
-        buyer: {
-          select: { id: true, fullName: true, phone: true },
-        },
-        seller: {
-          select: { id: true, fullName: true, phone: true },
-        },
-        messages: {
-          take: 1,
-          orderBy: { createdAt: 'desc' },
-        },
-      },
+      include: summary,
+    });
+    return { conversations, canReview };
+  }
+
+  @Get('ads/:adId')
+  @noCache()
+  async forAd(@Param('adId', ParseUUIDPipe) adId: string, @CurrentUser() user: { sub: string }) {
+    const ad = await this.getAd(adId, user.sub);
+    const conversation = await this.prisma.conversation.findUnique({
+      where: { adId_buyerId_sellerId: { adId, buyerId: user.sub, sellerId: ad.userId } },
+      include: summary,
+    });
+    return { ad, conversation };
+  }
+
+  @Post('ads/:adId/messages')
+  @noCache()
+  async start(@Param('adId', ParseUUIDPipe) adId: string, @CurrentUser() user: { sub: string }, @Body() body: MessageContent) {
+    return this.prisma.$transaction(async (tx) => {
+      const ad = await this.getAd(adId, user.sub, tx);
+      const key = { adId, buyerId: user.sub, sellerId: ad.userId };
+      const { id } = await tx.conversation.upsert({
+        where: { adId_buyerId_sellerId: key },
+        create: key,
+        update: { lastMessageAt: new Date() },
+        select: { id: true },
+      });
+      const message = await tx.message.create({
+        data: { conversationId: id, senderId: user.sub, content: body.content },
+      });
+      const conversation = await tx.conversation.findUniqueOrThrow({ where: { id }, include: summary });
+      return { conversation, message };
     });
   }
 
-  @Get('conversations/:conversationId/messages')
-  @ApiOperation({ summary: 'Fetch message history for a specific conversation' })
-  async getConversationMessages(
-    @Param('conversationId', new ParseUUIDPipe()) conversationId: string,
-  ) {
-    return this.prisma.message.findMany({
-      where: { conversationId },
-      orderBy: { createdAt: 'asc' },
-      include: {
-        sender: {
-          select: { id: true, fullName: true },
-        },
-      },
+  @Get('conversations/:id/messages')
+  @noCache()
+  async messages(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: { sub: string }) {
+    const conversation = await this.prisma.conversation.findFirst({
+      where: { id, ...(this.isOwner(user.sub) ? {} : this.participant(user.sub)) },
+      include: summary,
+    });
+    if (!conversation) throw new NotFoundException('المحادثة غير موجودة');
+    const messages = await this.prisma.message.findMany({
+      where: { conversationId: id, senderId: { in: [conversation.buyerId, conversation.sellerId] } },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    });
+    return { conversation, messages };
+  }
+
+  @Post('conversations/:id/messages')
+  @noCache()
+  async reply(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: { sub: string }, @Body() body: MessageContent) {
+    return this.prisma.$transaction(async (tx) => {
+      const result = await tx.conversation.updateMany({
+        where: { id, ...this.participant(user.sub) },
+        data: { lastMessageAt: new Date() },
+      });
+      if (!result.count) throw new NotFoundException('المحادثة غير موجودة');
+      return tx.message.create({
+        data: { conversationId: id, senderId: user.sub, content: body.content },
+      });
     });
   }
 
-  @Post('messages')
-  @ApiOperation({ summary: 'Send a message in a buyer-seller conversation' })
-  async sendMessage(
-    @Body()
-    body: {
-      adId: string;
-      buyerId: string;
-      sellerId: string;
-      senderId: string;
-      content: string;
-    },
-  ) {
-    const conversation = await this.prisma.conversation.upsert({
-      where: {
-        adId_buyerId_sellerId: {
-          adId: body.adId,
-          buyerId: body.buyerId,
-          sellerId: body.sellerId,
-        },
-      },
-      update: { lastMessageAt: new Date() },
-      create: {
-        adId: body.adId,
-        buyerId: body.buyerId,
-        sellerId: body.sellerId,
-      },
-    });
-
-    return this.prisma.message.create({
-      data: {
-        conversationId: conversation.id,
-        senderId: body.senderId,
-        content: body.content,
-      },
-    });
-  }
-}
-
-@WebSocketGateway({
-  cors: {
-    origin: '*',
-  },
-  namespace: '/chat',
-})
-export class ChatGateway {
-  @WebSocketServer()
-  server: Server;
-
-  constructor(private readonly prisma: PrismaService) {}
-
-  @SubscribeMessage('joinConversation')
-  handleJoinRoom(
-    @MessageBody() data: { conversationId: string },
-    @ConnectedSocket() client: Socket,
-  ) {
-    client.join(`conversation:${data.conversationId}`);
-    return { event: 'joinedConversation', conversationId: data.conversationId };
+  private participant(userId: string) {
+    return { OR: [{ buyerId: userId }, { sellerId: userId }] };
   }
 
-  @SubscribeMessage('sendMessage')
-  async handleRealtimeMessage(
-    @MessageBody()
-    data: {
-      conversationId: string;
-      senderId: string;
-      content: string;
-    },
-  ) {
-    const savedMessage = await this.prisma.message.create({
-      data: {
-        conversationId: data.conversationId,
-        senderId: data.senderId,
-        content: data.content,
-      },
-      include: {
-        sender: { select: { id: true, fullName: true } },
-      },
-    });
+  private isOwner(userId: string) {
+    return Boolean(process.env.CHAT_OWNER_USER_ID) && userId === process.env.CHAT_OWNER_USER_ID;
+  }
 
-    await this.prisma.conversation.update({
-      where: { id: data.conversationId },
-      data: { lastMessageAt: new Date() },
-    });
-
-    this.server
-      .to(`conversation:${data.conversationId}`)
-      .emit('newMessage', savedMessage);
-
-    return savedMessage;
+  private async getAd(id: string, buyerId: string, db: Pick<PrismaService, 'ad'> = this.prisma) {
+    const ad = await db.ad.findFirst({ where: { id, status: 'ACTIVE' }, select: { id: true, title: true, userId: true } });
+    if (!ad) throw new NotFoundException('الإعلان غير متاح');
+    if (ad.userId === buyerId) throw new BadRequestException('يمكنك الرد على المشترين من صفحة رسائلي');
+    return ad;
   }
 }
 
-import { Module } from '@nestjs/common';
-
-@Module({
-  controllers: [ChatController],
-  providers: [ChatGateway],
-})
+@Module({ controllers: [ChatController] })
 export class ChatModule {}

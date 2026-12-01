@@ -44,7 +44,7 @@ export class SooqJordanApi extends DurableObject {
       }
 
       container.start({
-        image: container.images.marketplace,
+        image: container.images.privateChat,
         instance: 'basic',
         enableInternet: true,
         env: {
@@ -64,6 +64,7 @@ export class SooqJordanApi extends DurableObject {
           S3_ACCESS_KEY_ID: this.env.S3_ACCESS_KEY_ID ?? '',
           S3_SECRET_ACCESS_KEY: this.env.S3_SECRET_ACCESS_KEY ?? '',
           S3_PUBLIC_URL: this.env.S3_PUBLIC_URL ?? '',
+          CHAT_OWNER_USER_ID: this.env.CHAT_OWNER_USER_ID ?? '',
           CORS_ORIGINS: 'https://www.sooqjordan.com,https://sooqjordan.com',
         },
       });
@@ -97,14 +98,15 @@ export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
     const adDetails = /^\/api\/v1\/ads\/[\da-f-]{36}$/i.test(pathname);
-    if (pathname !== HEALTH_PATH && !ACCOUNT_PATHS.has(pathname) && !adDetails) {
+    const chat = /^\/api\/v1\/chat\/(?:conversations(?:\/[\da-f-]{36}\/messages)?|ads\/[\da-f-]{36}(?:\/messages)?)$/i.test(pathname);
+    if (pathname !== HEALTH_PATH && !ACCOUNT_PATHS.has(pathname) && !adDetails && !chat) {
       return new Response('Not found', { status: 404 });
     }
 
     try {
       const instanceName = env.S3_BUCKET
-        ? 'production-marketplace-listing-management-media'
-        : 'production-marketplace-listing-management';
+        ? 'production-marketplace-private-chat-media'
+        : 'production-marketplace-private-chat';
       return await env.API.getByName(instanceName).fetch(request);
     } catch {
       return Response.json({ message: 'الخدمة غير متاحة مؤقتًا' }, {
