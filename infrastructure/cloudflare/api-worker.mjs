@@ -113,7 +113,8 @@ export default {
       const instanceName = env.S3_BUCKET
         ? 'production-marketplace-advertiser-profile-media'
         : 'production-marketplace-advertiser-profile';
-      return await env.API.getByName(instanceName).fetch(request);
+      const registrationMode = env.REQUIRE_REGISTRATION_EMAIL_CODE === 'true' ? '-verified-email' : '';
+      return await env.API.getByName(`${instanceName}${registrationMode}`).fetch(request);
     } catch {
       return Response.json({ message: 'الخدمة غير متاحة مؤقتًا' }, {
         status: 503,
