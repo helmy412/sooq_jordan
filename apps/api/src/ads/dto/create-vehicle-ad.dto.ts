@@ -1,4 +1,5 @@
 import {
+  IsIn,
   IsBoolean,
   IsEnum,
   IsInt,
@@ -81,11 +82,16 @@ export class CreateVehicleAdDto {
 
   @ApiProperty({ example: '00962791234567' })
   @Transform(({ value }) => typeof value === 'string' ? value.trim().replace(/^00/, '+') : value)
-  @IsNotEmpty()
+  @IsOptional()
   @Matches(/^\+[1-9]\d{6,14}$/, {
     message: 'أدخل رقم الموبايل مع مفتاح الدولة، مثل 00962791234567',
   })
-  contactPhone: string;
+  contactPhone?: string;
+
+  @ApiPropertyOptional({ enum: ['PHONE', 'EMAIL'], default: 'PHONE' })
+  @IsOptional()
+  @IsIn(['PHONE', 'EMAIL'])
+  contactMethod?: 'PHONE' | 'EMAIL';
 
   @ApiPropertyOptional({ default: true })
   @IsOptional()

@@ -129,7 +129,6 @@ export class AdsService {
           select: {
             id: true,
             fullName: true,
-            phone: true,
             avatarUrl: true,
             isVerified: true,
             whatsappEnabled: true,
@@ -153,6 +152,18 @@ export class AdsService {
 
   /** Persists a complete vehicle ad (with S3 image keys) in PostgreSQL. */
   async createVehicleAd(userId: string, dto: CreateVehicleAdDto) {
+    const seller = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { phone: true, email: true },
+    });
+    const showEmail = dto.contactMethod === 'EMAIL';
+    const contactPhone = showEmail ? null : seller?.phone;
+    const contactEmail = showEmail ? seller?.email : null;
+    if (!contactPhone && !contactEmail) {
+      throw new BadRequestException(showEmail
+        ? 'لا يوجد بريد إلكتروني في حسابك. اختر إظهار الجوال.'
+        : 'لا يوجد رقم جوال في حسابك.');
+    }
     await this.validateJordanVehicleRelations(dto);
 
     const category = await this.prisma.category.findUnique({
@@ -180,8 +191,9 @@ export class AdsService {
         adType: 'FOR_SALE',
         status: 'ACTIVE',
         isFeatured: false,
-        contactPhone: dto.contactPhone,
-        allowWhatsapp: dto.allowWhatsapp ?? true,
+        contactPhone,
+        contactEmail,
+        allowWhatsapp: !showEmail && (dto.allowWhatsapp ?? true),
         publishedAt: new Date(),
         images: {
           create: images.map((image, index) => ({

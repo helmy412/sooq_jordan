@@ -103,8 +103,8 @@ export default {
 
     try {
       const instanceName = env.S3_BUCKET
-        ? 'production-marketplace-ad-validation-media'
-        : 'production-marketplace-ad-validation';
+        ? 'production-marketplace-contact-choice-media'
+        : 'production-marketplace-contact-choice';
       return await env.API.getByName(instanceName).fetch(request);
     } catch {
       return Response.json({ message: 'الخدمة غير متاحة مؤقتًا' }, {

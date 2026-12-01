@@ -16,6 +16,8 @@ interface ApiAd {
   isFeatured: boolean;
   publishedAt: string;
   allowWhatsapp: boolean;
+  contactPhone?: string | null;
+  contactEmail?: string | null;
   category?: { slug: string; nameAr: string };
   governorate?: { slug: string; nameAr: string };
   location?: { nameAr: string };
@@ -86,7 +88,8 @@ export function mapApiAdToCard(ad: ApiAd): JordanianAdCardItem {
     isFeatured: ad.isFeatured,
     imageUrl: ad.images?.[0]?.imageUrl ? resolveImageUrl(ad.images[0].imageUrl) : undefined,
     sellerName: 'معلن من سوق الأردن',
-    sellerPhone: '+962791234567',
+    sellerPhone: ad.contactPhone ?? undefined,
+    sellerEmail: ad.contactEmail ?? undefined,
     allowWhatsapp: ad.allowWhatsapp,
     vehicle: ad.vehicleListing
       ? {
@@ -117,7 +120,8 @@ export interface AdDetail {
   isFeatured: boolean;
   isNegotiable: boolean;
   adType: string;
-  contactPhone: string;
+  contactPhone: string | null;
+  contactEmail?: string | null;
   allowWhatsapp: boolean;
   publishedAt: string;
   viewsCount: number;
@@ -127,7 +131,6 @@ export interface AdDetail {
   user?: {
     id: string;
     fullName: string;
-    phone: string;
     avatarUrl: string | null;
     isVerified: boolean;
     whatsappEnabled: boolean;

@@ -73,7 +73,7 @@ export default function NewVehicleAdPage() {
   const [customsStatusAr, setCustomsStatusAr] = useState<string>('جمرك أردني (مرخصة)');
   const [mileageKm, setMileageKm] = useState<string>('');
   const [priceJod, setPriceJod] = useState<string>('');
-  const [phone, setPhone] = useState<string>('');
+  const [contactMethod, setContactMethod] = useState<'PHONE' | 'EMAIL'>('PHONE');
   const [title, setTitle] = useState<string>('');
   const [description, setDescription] = useState<string>('');
 
@@ -214,8 +214,7 @@ export default function NewVehicleAdPage() {
           condition: 'USED',
           importOrigin: ORIGIN_ENUM[importOriginAr] ?? 'OTHER',
           customsStatus: CUSTOMS_ENUM[customsStatusAr] ?? 'OTHER',
-          contactPhone: phone,
-          allowWhatsapp: true,
+          contactMethod,
           images: uploadData.uploaded,
         }),
       });
@@ -376,18 +375,19 @@ export default function NewVehicleAdPage() {
               </select>
             </div>
 
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-extrabold text-content mb-1.5">رقم الموبايل يبدأ بـمفتاح المنطقة 00</label>
-              <input
-                type="text"
-                dir="ltr"
-                required
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="( تعبئة رقم الموبايل - مثال: 00962791234567 )"
-                className="w-full rounded-xl border border-line bg-page px-3.5 py-2.5 text-sm font-semibold text-left focus:outline-none focus:border-brand-500"
-              />
-            </div>
+            <fieldset className="sm:col-span-2">
+              <legend className="mb-1.5 text-xs font-extrabold text-content">ما وسيلة التواصل التي تريد إظهارها في الإعلان؟</legend>
+              <div className="flex flex-wrap gap-3">
+                <label className="flex items-center gap-2 rounded-xl border border-line bg-page px-3.5 py-2.5 text-sm font-semibold">
+                  <input type="radio" name="contactMethod" value="PHONE" checked={contactMethod === 'PHONE'} onChange={() => setContactMethod('PHONE')} />
+                  إظهار جوال الحساب
+                </label>
+                <label className="flex items-center gap-2 rounded-xl border border-line bg-page px-3.5 py-2.5 text-sm font-semibold">
+                  <input type="radio" name="contactMethod" value="EMAIL" checked={contactMethod === 'EMAIL'} onChange={() => setContactMethod('EMAIL')} />
+                  إظهار البريد الإلكتروني للحساب
+                </label>
+              </div>
+            </fieldset>
           </div>
 
           {/* Image Upload Section */}

@@ -23,7 +23,8 @@ export interface JordanianAdCardItem {
   isFeatured: boolean;
   imageUrl?: string;
   sellerName: string;
-  sellerPhone: string;
+  sellerPhone?: string;
+  sellerEmail?: string;
   allowWhatsapp: boolean;
   vehicle?: {
     brandSlug: string;
@@ -446,13 +447,21 @@ export function MarketplaceExplorer({
                 </Link>
 
                 <div className="flex items-center gap-2">
-                  <a
+                  {ad.sellerEmail && (
+                    <a
+                      href={`mailto:${ad.sellerEmail}`}
+                      className="flex-1 text-center py-2 px-3 rounded-xl text-xs font-bold bg-brand-700 hover:bg-brand-800 text-white transition-colors"
+                    >
+                      راسل المعلن بالبريد
+                    </a>
+                  )}
+                  {ad.sellerPhone && <a
                     href={`tel:${ad.sellerPhone}`}
                     className="flex-1 text-center py-2 px-3 rounded-xl text-xs font-bold bg-brand-700 hover:bg-brand-800 text-white transition-colors"
                   >
                     اتصال ({ad.sellerPhone})
-                  </a>
-                  {ad.allowWhatsapp && (
+                  </a>}
+                  {ad.sellerPhone && ad.allowWhatsapp && (
                     <a
                       href={`https://wa.me/${ad.sellerPhone.replace('+', '')}`}
                       target="_blank"

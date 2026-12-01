@@ -150,7 +150,7 @@ export default function AdDetailPage() {
   const images = ad.images ?? [];
   const price = Number(ad.priceJod);
   const sellerName = ad.user?.fullName ?? 'معلن من سوق الأردن';
-  const phone = ad.user?.phone ?? ad.contactPhone;
+  const phone = ad.contactPhone;
   const whatsappEnabled = ad.allowWhatsapp && (ad.user?.whatsappEnabled ?? true);
 
   const specs: Array<[string, string]> = [];
@@ -309,13 +309,21 @@ export default function AdDetailPage() {
             </div>
 
             <div className="grid grid-cols-1 gap-2 pt-2">
-              <a
+              {ad.contactEmail && (
+                <a
+                  href={`mailto:${ad.contactEmail}`}
+                  className="w-full text-center py-3 rounded-xl text-xs font-extrabold bg-brand-700 hover:bg-brand-800 text-white transition-colors"
+                >
+                  راسل المعلن بالبريد الإلكتروني
+                </a>
+              )}
+              {phone && <a
                 href={`tel:${phone}`}
                 className="w-full text-center py-3 rounded-xl text-xs font-extrabold bg-brand-700 hover:bg-brand-800 text-white transition-colors"
               >
                 📞 اتصال: {phone}
-              </a>
-              {whatsappEnabled && (
+              </a>}
+              {phone && whatsappEnabled && (
                 <a
                   href={`https://wa.me/${phone.replace(/[^0-9]/g, '')}`}
                   target="_blank"
