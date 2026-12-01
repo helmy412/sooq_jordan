@@ -6,11 +6,16 @@ import {
 } from '@/services/api';
 import { MarketplaceExplorer } from '@/components/MarketplaceExplorer';
 
-export default async function HomePage() {
+export default async function HomePage({ searchParams }: {
+  searchParams: Promise<{ category?: string | string[]; governorate?: string | string[] }>;
+}) {
   const [governorates, brands] = await Promise.all([
     fetchGovernoratesFromApi(),
     fetchVehicleBrandsFromApi(),
   ]);
+  const query = await searchParams;
+  const category = MAIN_CATEGORIES_LIST.find(item => item.slug === query.category)?.slug ?? 'ALL';
+  const governorate = governorates.find(item => item.slug === query.governorate)?.slug ?? 'ALL';
 
   return (
     <div className="space-y-12 pb-12">
@@ -47,6 +52,9 @@ export default async function HomePage() {
       {/* Main Content Container */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <MarketplaceExplorer
+          key={`${category}:${governorate}`}
+          initialCategory={category}
+          initialGovernorate={governorate}
           governorates={governorates}
           brands={brands}
           categories={MAIN_CATEGORIES_LIST}

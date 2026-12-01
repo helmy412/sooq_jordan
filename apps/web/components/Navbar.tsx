@@ -1,5 +1,17 @@
 import Link from 'next/link';
 import { NavbarAccount } from './NavbarAccount';
+import { NavbarFilter } from './NavbarFilter';
+import { INITIAL_JORDAN_GOVERNORATES, MAIN_CATEGORIES_LIST } from '@/services/api';
+
+const categories = MAIN_CATEGORIES_LIST.map(({ slug, nameAr }) => ({ slug, nameAr }));
+const governorates = INITIAL_JORDAN_GOVERNORATES.map(({ slug, nameAr }) => ({ slug, nameAr }));
+
+function ListingMenus() {
+  return <>
+    <NavbarFilter label="الأقسام (12)" parameter="category" allLabel="كل الأقسام" options={categories} />
+    <NavbarFilter label="محافظات الأردن" parameter="governorate" allLabel="جميع المحافظات" options={governorates} />
+  </>;
+}
 
 export function Navbar() {
   return (
@@ -13,9 +25,7 @@ export function Navbar() {
             </Link>
             <nav className="hidden lg:flex items-center gap-5 text-sm font-medium text-brand-100">
               <Link href="/" className="hover:text-white transition-colors">الرئيسية</Link>
-              <Link href="/#vehicles" className="hover:text-white transition-colors">حراج السيارات</Link>
-              <Link href="/#categories" className="hover:text-white transition-colors">الأقسام (12)</Link>
-              <Link href="/#governorates" className="hover:text-white transition-colors">محافظات الأردن</Link>
+              <ListingMenus />
             </nav>
           </div>
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
@@ -24,11 +34,9 @@ export function Navbar() {
             <NavbarAccount />
           </div>
         </div>
-        <nav aria-label="التنقل الرئيسي" className="lg:hidden -mx-4 px-4 pb-2 flex items-center gap-4 overflow-x-auto whitespace-nowrap text-xs font-semibold text-brand-100">
+        <nav aria-label="التنقل الرئيسي" className="lg:hidden -mx-4 flex flex-wrap items-center gap-x-4 gap-y-2 whitespace-nowrap px-4 pb-2 text-xs font-semibold text-brand-100">
           <Link href="/" className="hover:text-white">الرئيسية</Link>
-          <Link href="/#vehicles" className="hover:text-white">حراج السيارات</Link>
-          <Link href="/#categories" className="hover:text-white">الأقسام (12)</Link>
-          <Link href="/#governorates" className="hover:text-white">محافظات الأردن</Link>
+          <ListingMenus />
           <Link href="/ads/new" className="hover:text-white sm:hidden">+ أضف إعلانك مجاناً</Link>
           <span className="inline-flex items-center gap-1 rounded-full border border-brand-500/30 bg-brand-700 px-2.5 py-1"><span>🇯🇴</span><span>الأردن · د.أ (JOD)</span></span>
         </nav>

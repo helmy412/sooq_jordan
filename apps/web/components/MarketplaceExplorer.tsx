@@ -41,19 +41,23 @@ export interface JordanianAdCardItem {
 }
 
 interface MarketplaceExplorerProps {
+  initialCategory: string;
+  initialGovernorate: string;
   governorates: GovernorateWithLocations[];
   brands: VehicleBrandWithModels[];
   categories: CategoryItem[];
 }
 
 export function MarketplaceExplorer({
+  initialCategory,
+  initialGovernorate,
   governorates,
   brands,
   categories,
 }: MarketplaceExplorerProps) {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
-  const [selectedGovernorateSlug, setSelectedGovernorateSlug] = useState<string>('ALL');
+  const [selectedCategory, setSelectedCategory] = useState(initialCategory);
+  const [selectedGovernorateSlug, setSelectedGovernorateSlug] = useState(initialGovernorate);
   const [selectedLocationName, setSelectedLocationName] = useState<string>('ALL');
   const [selectedBrandSlug, setSelectedBrandSlug] = useState<string>('ALL');
   const [selectedModelSlug, setSelectedModelSlug] = useState<string>('ALL');
@@ -340,7 +344,7 @@ export function MarketplaceExplorer({
       </section>
 
       {/* Listings Grid */}
-      <section id="vehicles" className="space-y-4">
+      <section id="vehicles" className="scroll-mt-32 space-y-4">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-xl font-extrabold text-content">
