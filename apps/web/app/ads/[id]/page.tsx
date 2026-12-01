@@ -12,6 +12,7 @@ import {
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL
   ?? (process.env.NODE_ENV === 'production' ? '/api/v1' : 'http://localhost:4000/api/v1');
+const countryNames = new Intl.DisplayNames(['ar'], { type: 'region', fallback: 'none' });
 
 const FUEL: Record<string, string> = {
   PETROL: 'بنزين',
@@ -189,6 +190,10 @@ export default function AdDetailPage() {
   const images = ad.images ?? [];
   const price = Number(ad.priceJod);
   const sellerName = ad.user?.fullName ?? 'معلن من سوق الأردن';
+  const countryCode = ad.user?.phoneCountry;
+  const sellerCountry = countryCode === 'IL' || countryCode === 'PS'
+    ? 'فلسطين'
+    : countryCode && /^[A-Z]{2}$/.test(countryCode) ? countryNames.of(countryCode) : undefined;
   const phone = ad.contactPhone;
   const whatsappEnabled = ad.allowWhatsapp && (ad.user?.whatsappEnabled ?? true);
 
@@ -341,8 +346,7 @@ export default function AdDetailPage() {
               <div>
                 <div className="text-sm font-extrabold text-content">{sellerName}</div>
                 <div className="text-xs text-muted">
-                  {ad.user?.governorate?.nameAr ? `محافظة ${ad.user.governorate.nameAr}` : 'الأردن'}
-                  {ad.user?.isVerified ? ' · موثّق ✓' : ''}
+                  {[sellerCountry, ad.user?.isVerified && 'موثّق ✓'].filter(Boolean).join(' · ')}
                 </div>
               </div>
             </div>

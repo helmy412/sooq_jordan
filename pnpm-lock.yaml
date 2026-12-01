@@ -65,6 +65,9 @@ importers:
       ioredis:
         specifier: 5.5.0
         version: 5.5.0
+      libphonenumber-js:
+        specifier: 1.13.17
+        version: 1.13.17
       reflect-metadata:
         specifier: 0.2.2
         version: 0.2.2

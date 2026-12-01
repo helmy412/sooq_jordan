@@ -22,7 +22,7 @@
       "class_name": "SooqJordanApi",
       "scheduling_policy": "durable_object",
       "images": {
-        "privateChat": {
+        "sellerCountry": {
           "dockerfile": "../docker/Dockerfile.api",
           "build_context": "../..",
           "build_vars": { "API_ENTRYPOINT": "accounts-main" }

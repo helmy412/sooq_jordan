@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { Prisma } from '@prisma/client';
+import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import { CreateVehicleAdDto } from './dto/create-vehicle-ad.dto';
 
 export interface SearchAdsQuery {
@@ -129,10 +130,10 @@ export class AdsService {
           select: {
             id: true,
             fullName: true,
+            phone: true,
             avatarUrl: true,
             isVerified: true,
             whatsappEnabled: true,
-            governorate: { select: { nameAr: true } },
           },
         },
         images: { orderBy: { sortOrder: 'asc' } },
@@ -147,7 +148,9 @@ export class AdsService {
       throw new NotFoundException('الإعلان غير موجود أو تم حذفه');
     }
 
-    return ad;
+    const { phone, ...seller } = ad.user;
+    const phoneCountry = parsePhoneNumberFromString(phone.replace(/^00/, '+'), { extract: false })?.country ?? null;
+    return { ...ad, user: { ...seller, phoneCountry } };
   }
 
   async deleteOwnedAd(id: string, userId: string) {

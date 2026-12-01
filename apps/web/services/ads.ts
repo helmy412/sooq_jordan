@@ -134,7 +134,7 @@ export interface AdDetail {
     avatarUrl: string | null;
     isVerified: boolean;
     whatsappEnabled: boolean;
-    governorate?: { nameAr: string };
+    phoneCountry?: string | null;
   };
   images: Array<{ id: string; imageUrl: string; s3Key: string; altText: string | null; isPrimary: boolean }>;
   vehicleListing?: {
