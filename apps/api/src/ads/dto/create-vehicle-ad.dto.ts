@@ -18,13 +18,13 @@ export class CreateVehicleAdDto {
   @ApiProperty({ example: 'كيا نيرو 2022 هايبرد فحص كامل جمرك جديد' })
   @IsString()
   @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
-  @IsNotEmpty()
+  @IsNotEmpty({ message: 'اكتب عنوان الإعلان.' })
   title: string;
 
   @ApiProperty({ example: 'سيارة كيا نيرو موديل 2022 بحالة الوكالة، فحص 7 جيد...' })
   @IsString()
   @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
-  @IsNotEmpty()
+  @IsNotEmpty({ message: 'اكتب وصف الإعلان.' })
   description: string;
 
   @ApiProperty({ description: 'Price strictly in Jordanian Dinars (JOD)', example: 15000 })

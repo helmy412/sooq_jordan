@@ -1,6 +1,7 @@
 import { Module, ValidationPipe } from '@nestjs/common';
 import { APP_GUARD, NestFactory } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
+import type { RequestHandler } from 'express';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from './auth/auth.module';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
@@ -36,6 +37,11 @@ class AccountsModule {}
 async function bootstrap() {
   const app = await NestFactory.create(AccountsModule);
   app.setGlobalPrefix('api/v1');
+  const markAdValidation: RequestHandler = (_request, response, next) => {
+    response.setHeader('X-SooqJordan-Ad-Validation', 'nonempty-title-description');
+    next();
+  };
+  app.use('/api/v1/ads/vehicle', markAdValidation);
   app.enableCors({
     origin: (process.env.CORS_ORIGINS ?? 'http://localhost:3000').split(','),
     methods: ['GET', 'POST', 'OPTIONS'],
