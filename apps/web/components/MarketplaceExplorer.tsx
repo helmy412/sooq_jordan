@@ -1,13 +1,15 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { Suspense, useState, useMemo, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import type {
   GovernorateWithLocations,
   VehicleBrandWithModels,
   CategoryItem,
 } from '@/services/api';
 import { fetchLatestAdsFromApi } from '@/services/ads';
+import { fetchGovernoratesFromApi, fetchVehicleBrandsFromApi } from '@/services/api';
 
 export interface JordanianAdCardItem {
   id: string;
@@ -41,23 +43,27 @@ export interface JordanianAdCardItem {
 }
 
 interface MarketplaceExplorerProps {
-  initialCategory: string;
-  initialGovernorate: string;
   governorates: GovernorateWithLocations[];
   brands: VehicleBrandWithModels[];
   categories: CategoryItem[];
 }
 
+function ListingUrlFilters({ apply }: { apply: (category: string, governorate: string) => void }) {
+  const query = useSearchParams();
+  const category = query.get('category') ?? 'ALL';
+  const governorate = query.get('governorate') ?? 'ALL';
+  useEffect(() => apply(category, governorate), [apply, category, governorate]);
+  return null;
+}
+
 export function MarketplaceExplorer({
-  initialCategory,
-  initialGovernorate,
-  governorates,
-  brands,
+  governorates: initialGovernorates,
+  brands: initialBrands,
   categories,
 }: MarketplaceExplorerProps) {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState(initialCategory);
-  const [selectedGovernorateSlug, setSelectedGovernorateSlug] = useState(initialGovernorate);
+  const [selectedCategory, setSelectedCategory] = useState('ALL');
+  const [selectedGovernorateSlug, setSelectedGovernorateSlug] = useState('ALL');
   const [selectedLocationName, setSelectedLocationName] = useState<string>('ALL');
   const [selectedBrandSlug, setSelectedBrandSlug] = useState<string>('ALL');
   const [selectedModelSlug, setSelectedModelSlug] = useState<string>('ALL');
@@ -67,6 +73,14 @@ export function MarketplaceExplorer({
   // Public listings come only from the real ads API.
   const [apiAds, setApiAds] = useState<JordanianAdCardItem[]>([]);
   const [apiSource, setApiSource] = useState<'loading' | 'available' | 'unavailable'>('loading');
+  const [governorates, setGovernorates] = useState(initialGovernorates);
+  const [brands, setBrands] = useState(initialBrands);
+
+  const applyUrlFilters = useCallback((category: string, governorate: string) => {
+    setSelectedCategory(categories.some(item => item.slug === category) ? category : 'ALL');
+    setSelectedGovernorateSlug(initialGovernorates.some(item => item.slug === governorate) ? governorate : 'ALL');
+    setSelectedLocationName('ALL');
+  }, [categories, initialGovernorates]);
 
   useEffect(() => {
     let active = true;
@@ -78,6 +92,11 @@ export function MarketplaceExplorer({
       })
       .catch(() => {
         if (active) setApiSource('unavailable');
+      })
+      .finally(() => {
+        if (!active) return;
+        fetchGovernoratesFromApi().then(data => { if (active) setGovernorates(data); });
+        fetchVehicleBrandsFromApi().then(data => { if (active) setBrands(data); });
       });
     return () => {
       active = false;
@@ -137,6 +156,7 @@ export function MarketplaceExplorer({
 
   return (
     <div className="space-y-10">
+      <Suspense fallback={null}><ListingUrlFilters apply={applyUrlFilters} /></Suspense>
       {/* Advanced Search & Jordanian Filter Bar */}
       <section className="card-surface p-6 bg-surface border border-line">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-4">
@@ -381,6 +401,7 @@ export function MarketplaceExplorer({
                   src={ad.imageUrl ?? '/media/p_276724.jpg'}
                   alt={ad.title}
                   loading="lazy"
+                  decoding="async"
                   className="w-full h-40 object-cover rounded-xl border border-line mb-3 bg-surface-secondary"
                 />
 

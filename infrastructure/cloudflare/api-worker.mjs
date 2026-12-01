@@ -20,13 +20,18 @@ const IDLE_TIMEOUT_MS = 120_000;
 export class SooqJordanApi extends DurableObject {
   starting;
   monitoring;
+  ready = false;
 
   async fetch(request) {
     const container = this.ctx.container;
-    this.starting ??= this.waitForApi(container).finally(() => {
-      this.starting = undefined;
-    });
-    await this.starting;
+    if (!container.running || !this.ready) {
+      this.starting ??= this.waitForApi(container).then(() => {
+        this.ready = true;
+      }).finally(() => {
+        this.starting = undefined;
+      });
+      await this.starting;
+    }
 
     const url = new URL(request.url);
     url.protocol = 'http:';
@@ -73,6 +78,7 @@ export class SooqJordanApi extends DurableObject {
     this.monitoring ??= container.monitor().catch(() => {
       console.error('The registration API container exited unexpectedly.');
     }).finally(() => {
+      this.ready = false;
       this.monitoring = undefined;
     });
     this.ctx.waitUntil(this.monitoring);

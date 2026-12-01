@@ -1,22 +1,12 @@
 import Link from 'next/link';
 import {
-  fetchGovernoratesFromApi,
-  fetchVehicleBrandsFromApi,
+  INITIAL_JORDAN_GOVERNORATES,
+  INITIAL_VEHICLE_BRANDS,
   MAIN_CATEGORIES_LIST,
 } from '@/services/api';
 import { MarketplaceExplorer } from '@/components/MarketplaceExplorer';
 
-export default async function HomePage({ searchParams }: {
-  searchParams: Promise<{ category?: string | string[]; governorate?: string | string[] }>;
-}) {
-  const [governorates, brands] = await Promise.all([
-    fetchGovernoratesFromApi(),
-    fetchVehicleBrandsFromApi(),
-  ]);
-  const query = await searchParams;
-  const category = MAIN_CATEGORIES_LIST.find(item => item.slug === query.category)?.slug ?? 'ALL';
-  const governorate = governorates.find(item => item.slug === query.governorate)?.slug ?? 'ALL';
-
+export default function HomePage() {
   return (
     <div className="space-y-12 pb-12">
       {/* Hero Banner - Royal Navy Identity */}
@@ -52,11 +42,8 @@ export default async function HomePage({ searchParams }: {
       {/* Main Content Container */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <MarketplaceExplorer
-          key={`${category}:${governorate}`}
-          initialCategory={category}
-          initialGovernorate={governorate}
-          governorates={governorates}
-          brands={brands}
+          governorates={INITIAL_JORDAN_GOVERNORATES}
+          brands={INITIAL_VEHICLE_BRANDS}
           categories={MAIN_CATEGORIES_LIST}
         />
 
@@ -77,7 +64,7 @@ export default async function HomePage({ searchParams }: {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {governorates.map((gov) => (
+            {INITIAL_JORDAN_GOVERNORATES.map((gov) => (
               <div
                 key={gov.id}
                 className="p-4 rounded-xl border border-line bg-page hover:border-brand-500 transition-colors"
