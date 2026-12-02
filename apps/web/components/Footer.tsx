@@ -28,7 +28,7 @@ export function Footer() {
             <ul className="space-y-2 text-sm text-brand-100">
               {MAIN_CATEGORIES_LIST.slice(0, 6).map((cat) => (
                 <li key={cat.id}>
-                  <Link href={`/#category-${cat.slug}`} className="hover:text-white transition-colors">
+                  <Link href={`/?category=${encodeURIComponent(cat.slug)}#vehicles`} className="hover:text-white transition-colors">
                     {cat.nameAr}
                   </Link>
                 </li>
