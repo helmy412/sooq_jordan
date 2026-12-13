@@ -19,6 +19,8 @@ const PHONE_COUNTRIES = [
   'ye', 'tr', 'tn', 'km', 'dj', 'sy', 'om', 'qa', 'lb', 'ly', 'eg', 'mr', 'bh', 'ae',
 ] as const;
 
+const LOGIN_PHONE_COUNTRIES = [...PHONE_COUNTRIES.slice(0, -2), 'gb', ...PHONE_COUNTRIES.slice(-2)] as const;
+
 export default function AuthPage() {
   const router = useRouter();
   const [mode, setMode] = useState<'LOGIN' | 'REGISTER'>('LOGIN');
@@ -131,6 +133,8 @@ export default function AuthPage() {
             disabled={busy}
             onClick={() => {
               setMode('LOGIN');
+              setPhone('');
+              setPhoneIsValid(false);
               setStatusMessage('');
             }}
             className={`py-2 rounded-lg text-xs font-extrabold transition-colors ${
@@ -146,6 +150,8 @@ export default function AuthPage() {
             disabled={busy}
             onClick={() => {
               setMode('REGISTER');
+              setPhone('');
+              setPhoneIsValid(false);
               setStatusMessage('');
             }}
             className={`py-2 rounded-lg text-xs font-extrabold transition-colors ${
@@ -178,9 +184,10 @@ export default function AuthPage() {
             <label htmlFor="auth-phone" className="block text-xs font-extrabold text-content mb-1">رقم الجوال *</label>
             <div dir="ltr">
               <IntlTelInput
+                key={mode}
                 initialCountry="jo"
-                onlyCountries={[...PHONE_COUNTRIES]}
-                countryOrder={[...PHONE_COUNTRIES]}
+                onlyCountries={[...(mode === 'LOGIN' ? LOGIN_PHONE_COUNTRIES : PHONE_COUNTRIES)]}
+                countryOrder={[...(mode === 'LOGIN' ? LOGIN_PHONE_COUNTRIES : PHONE_COUNTRIES)]}
                 separateDialCode
                 allowedNumberTypes={null}
                 classNames={{ container: `w-full ${styles.phoneCountries}`, countrySelector: styles.phoneCountries }}
