@@ -19,7 +19,7 @@ Invoke-AndroidTool "$tools/aapt2.exe" @('compile','--dir',"$main/res",'-o',"$sta
     Set-Content -Encoding utf8 "$stage/AndroidManifest.xml"
 Invoke-AndroidTool "$tools/aapt2.exe" @('link','-I',$platform,'--manifest',"$stage/AndroidManifest.xml",
     '--rename-manifest-package','com.sooqjordan.android','--min-sdk-version','24','--target-sdk-version','36',
-    '--version-code','1','--version-name','1.0','-o',"$stage/resources.apk","$stage/resources.zip")
+    '--version-code','2','--version-name','1.1','-o',"$stage/resources.apk","$stage/resources.zip")
 Invoke-AndroidTool "$env:JAVA_HOME/bin/javac.exe" @('--release','8','-classpath',$platform,'-d',
     "$stage/classes","$main/java/com/sooqjordan/android/MainActivity.java")
 Invoke-AndroidTool "$env:JAVA_HOME/bin/jar.exe" @('cf',"$stage/classes.jar",'-C',"$stage/classes",'.')

@@ -105,16 +105,29 @@ export function MarketplaceExplorer({
       })
       .catch(() => {
         if (active) setApiSource('unavailable');
-      })
-      .finally(() => {
-        if (!active) return;
-        fetchGovernoratesFromApi().then(data => { if (active) setGovernorates(data); });
-        fetchVehicleBrandsFromApi().then(data => { if (active) setBrands(data); });
       });
     return () => {
       active = false;
     };
   }, []);
+
+  const [loadLocations, setLoadLocations] = useState(false);
+  const [loadVehicleModels, setLoadVehicleModels] = useState(false);
+  const needsLocations = loadLocations || selectedGovernorateSlug !== 'ALL';
+
+  useEffect(() => {
+    if (!needsLocations) return;
+    let active = true;
+    void fetchGovernoratesFromApi().then(data => { if (active) setGovernorates(data); });
+    return () => { active = false; };
+  }, [needsLocations]);
+
+  useEffect(() => {
+    if (!loadVehicleModels) return;
+    let active = true;
+    void fetchVehicleBrandsFromApi().then(data => { if (active) setBrands(data); });
+    return () => { active = false; };
+  }, [loadVehicleModels]);
 
   const allAds = apiAds;
 
@@ -218,6 +231,7 @@ export function MarketplaceExplorer({
             </label>
             <select
               value={selectedGovernorateSlug}
+              onFocus={() => setLoadLocations(true)}
               onChange={(e) => {
                 setSelectedGovernorateSlug(e.target.value);
                 setSelectedLocationName('ALL');
@@ -264,6 +278,7 @@ export function MarketplaceExplorer({
             </label>
             <select
               value={selectedBrandSlug}
+              onFocus={() => setLoadVehicleModels(true)}
               onChange={(e) => {
                 setSelectedBrandSlug(e.target.value);
                 setSelectedModelSlug('ALL');
@@ -438,6 +453,7 @@ export function MarketplaceExplorer({
                 {/* Ad Title */}
                 <Link
                   href={`/ads/${ad.id}`}
+                  prefetch={false}
                   className="block text-base font-extrabold text-content mb-2 leading-snug hover:text-brand-700 transition-colors"
                 >
                   {ad.title}
@@ -481,6 +497,7 @@ export function MarketplaceExplorer({
 
                 <Link
                   href={`/ads/${ad.id}`}
+                  prefetch={false}
                   className="block w-full text-center py-2.5 px-3 rounded-xl text-xs font-extrabold bg-brand-50 text-brand-700 hover:bg-brand-100 border border-brand-500/30 transition-colors"
                 >
                   عرض تفاصيل الإعلان ←

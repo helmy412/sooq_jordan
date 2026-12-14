@@ -1,0 +1,13 @@
+{
+  "name": "sooq-jordan-latest-ads",
+  "main": "latest-ads-worker.mjs",
+  "compatibility_date": "2026-11-30",
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "www.sooqjordan.com/api/v1/ads/latest*", "zone_name": "sooqjordan.com" },
+    { "pattern": "sooqjordan.com/api/v1/ads/latest*", "zone_name": "sooqjordan.com" }
+  ],
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "services": [{ "binding": "SOOQ_API", "service": "sooq-jordan-api" }],
+  "kv_namespaces": [{ "binding": "SOOQ_LATEST_ADS", "id": "2c4a4d9361b844319a403d5e258f7dd4" }]
+}
