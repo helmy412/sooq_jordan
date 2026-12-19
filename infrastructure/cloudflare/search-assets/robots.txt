@@ -1,0 +1,9 @@
+User-Agent: *
+Allow: /
+Disallow: /admin
+Disallow: /auth
+Disallow: /messages
+Disallow: /ads/new
+Disallow: /api/
+
+Sitemap: https://www.sooqjordan.com/sitemap.xml
