@@ -63,6 +63,11 @@ export function Footer() {
                 </a>
               </li>
               <li>
+                <a href="https://www.tiktok.com/@sooqjordan412" className="hover:text-white">
+                  سوق الأردن على تيك توك
+                </a>
+              </li>
+              <li>
                 <Link href="/ads/new" className="hover:text-white transition-colors">
                   إضافة إعلان سيارة أو عقار
                 </Link>
