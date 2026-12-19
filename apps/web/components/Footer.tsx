@@ -55,7 +55,7 @@ export function Footer() {
               <li><Link href="/privacy" className="hover:text-white">سياسة الخصوصية</Link></li>
               <li><Link href="/account-deletion" className="hover:text-white">طلب حذف الحساب</Link></li>
               <li>
-                <a href="https://www.facebook.com/sooqjordanjo/" className="hover:text-white">
+                <a href="https://www.facebook.com/profile.php?id=61597600418600" className="hover:text-white">
                   سوق الأردن على فيسبوك
                 </a>
               </li>
