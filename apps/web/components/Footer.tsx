@@ -53,6 +53,11 @@ export function Footer() {
             <h3 className="text-sm font-bold text-premium mb-3">روابط سريعة</h3>
             <ul className="space-y-2 text-sm text-brand-100">
               <li>
+                <a href="https://www.facebook.com/sooqjordanjo/" className="hover:text-white">
+                  سوق الأردن على فيسبوك
+                </a>
+              </li>
+              <li>
                 <Link href="/ads/new" className="hover:text-white transition-colors">
                   إضافة إعلان سيارة أو عقار
                 </Link>
