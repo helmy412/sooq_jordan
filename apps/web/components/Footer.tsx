@@ -56,6 +56,9 @@ export function Footer() {
                 <a href="https://www.facebook.com/profile.php?id=61597600418600" className="hover:text-white">
                   سوق الأردن على فيسبوك
                 </a>
+                <a href="https://www.instagram.com/sooqjordan412/" className="hover:text-white">
+                  سوق الأردن على إنستغرام
+                </a>
               </li>
               <li>
                 <Link href="/ads/new" className="hover:text-white transition-colors">
