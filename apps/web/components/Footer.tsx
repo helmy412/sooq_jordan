@@ -68,6 +68,11 @@ export function Footer() {
                 </a>
               </li>
               <li>
+                <a href="https://www.snapchat.com/@sooqjordan412" className="hover:text-white">
+                  سوق الأردن على سناب شات
+                </a>
+              </li>
+              <li>
                 <Link href="/ads/new" className="hover:text-white transition-colors">
                   إضافة إعلان سيارة أو عقار
                 </Link>
