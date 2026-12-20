@@ -1,3 +1,4 @@
+import { socialLinks } from '@/components/SocialLinks';
 import Link from 'next/link';
 import { INITIAL_JORDAN_GOVERNORATES, MAIN_CATEGORIES_LIST } from '@/services/api';
 
@@ -52,31 +53,13 @@ export function Footer() {
           <div>
             <h3 className="text-sm font-bold text-premium mb-3">روابط سريعة</h3>
             <ul className="space-y-2 text-sm text-brand-100">
-              <li>
-                <a href="https://www.facebook.com/profile.php?id=61597600418600" className="hover:text-white">
-                  سوق الأردن على فيسبوك
-                </a>
-              </li>
-              <li>
-                <a href="https://www.instagram.com/sooqjordan412/" className="hover:text-white">
-                  سوق الأردن على إنستغرام
-                </a>
-              </li>
-              <li>
-                <a href="https://www.tiktok.com/@sooqjordan412" className="hover:text-white">
-                  سوق الأردن على تيك توك
-                </a>
-              </li>
-              <li>
-                <a href="https://www.snapchat.com/@sooqjordan412" className="hover:text-white">
-                  سوق الأردن على سناب شات
-                </a>
-              </li>
-              <li>
-                <a href="https://www.youtube.com/@sooqjordan412" className="hover:text-white">
-                  سوق الأردن على يوتيوب
-                </a>
-              </li>
+              {socialLinks.map(({ name, href }) => (
+                <li key={name}>
+                  <a href={href} className="hover:text-white">
+                    سوق الأردن على {name}
+                  </a>
+                </li>
+              ))}
               <li>
                 <Link href="/ads/new" className="hover:text-white transition-colors">
                   إضافة إعلان سيارة أو عقار

@@ -5,6 +5,7 @@ import {
   MAIN_CATEGORIES_LIST,
 } from '@/services/api';
 import { MarketplaceExplorer } from '@/components/MarketplaceExplorer';
+import { SocialLinks } from '@/components/SocialLinks';
 
 export default function HomePage() {
   return (
@@ -13,9 +14,12 @@ export default function HomePage() {
       <section className="bg-brand-800 text-white border-b border-brand-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
           <div className="max-w-3xl space-y-4">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-brand-700 text-premium border border-premium/50">
-              <span>🇯🇴</span>
-              <span>منصة الإعلانات المبوبة الأردنية الأولى · SooqJordan</span>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-brand-700 text-premium border border-premium/50">
+                <span>🇯🇴</span>
+                <span>منصة الإعلانات المبوبة الأردنية الأولى · SooqJordan</span>
+              </div>
+              <SocialLinks />
             </div>
 
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold leading-tight">
