@@ -28,10 +28,9 @@ export function SocialLinks() {
           aria-label={`سوق الأردن على ${name}`}
           title={name}
           className="inline-flex h-[22px] w-[22px] items-center justify-center rounded-md hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-
         >
-          <span className="inline-flex h-3 w-3 items-center justify-center rounded-sm" style={{ background: color }}>
-            <svg viewBox="0 0 24 24" width="8" height="8" aria-hidden="true">{icons[name]}</svg>
+          <span className="inline-flex h-4 w-4 items-center justify-center rounded-sm" style={{ background: color }}>
+            <svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true">{icons[name]}</svg>
           </span>
         </a>
       ))}
