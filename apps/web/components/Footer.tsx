@@ -55,13 +55,13 @@ export function Footer() {
             <ul className="space-y-2 text-sm text-brand-100">
               {socialLinks.map(({ name, href }) => (
                 <li key={name}>
-                  <a href={href} className="hover:text-white">
+                  <a href={href} target="_blank" rel="noopener noreferrer" className="hover:text-white">
                     سوق الأردن على {name}
                   </a>
                 </li>
               ))}
               <li>
-                <Link href="/ads/new" className="hover:text-white transition-colors">
+                <Link href="/ads/new" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
                   إضافة إعلان سيارة أو عقار
                 </Link>
               </li>
