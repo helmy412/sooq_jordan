@@ -25,6 +25,8 @@ export function SocialLinks() {
         <a
           key={name}
           href={href}
+          target="_blank"
+          rel="noopener noreferrer"
           aria-label={`سوق الأردن على ${name}`}
           title={name}
           className="inline-flex h-[22px] w-[22px] items-center justify-center rounded-md hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
